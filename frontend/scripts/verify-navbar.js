@@ -75,7 +75,7 @@ async function verifyNavbar() {
 async function measureNavbar(page) {
   const wrap = await page.$('.site-nav-wrap');
   const nav = await page.$('.site-nav');
-  const logo = await page.$('.site-nav-logo');
+  const logo = await page.$('.site-logo');
   const hero = await page.$('#home'); // Hero section
 
   const wrapBounds = wrap ? await wrap.boundingBox() : null;

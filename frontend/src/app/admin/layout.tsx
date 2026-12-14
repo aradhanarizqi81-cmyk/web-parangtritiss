@@ -1,7 +1,6 @@
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
-import AdminSidebar from "@/components/admin/AdminSidebar";
-import SiteHeader from "@/components/site-header";
+import AdminShell from "@/components/admin/admin-shell";
 import AccessDenied from "@/components/ui/access-denied";
 import { getCurrentUser } from "@/lib/auth/guard";
 import { canUseDashboard } from "@/lib/auth/roles";
@@ -13,6 +12,9 @@ export const instant = false;
 /**
  * Gerbang tampilan untuk seluruh area dasbor & laporan. Backend tetap
  * menegakkan otorisasi lewat middleware `role:admin` + policy.
+ *
+ * `AdminShell` menggantikan header publik (yang disembunyikan di area portal)
+ * dan menyediakan tombol buka sidebar khusus mobile.
  */
 export default async function AdminLayout({
   children,
@@ -33,13 +35,5 @@ export default async function AdminLayout({
     );
   }
 
-  return (
-    <div className="min-h-screen bg-app">
-      <SiteHeader />
-      <AdminSidebar />
-      <section className="ml-64 px-6 py-8 sm:px-8 lg:px-10">
-        <div className="mt-6">{children}</div>
-      </section>
-    </div>
-  );
+  return <AdminShell>{children}</AdminShell>;
 }

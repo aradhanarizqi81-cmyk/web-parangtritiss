@@ -46,6 +46,22 @@ class BookingResource extends JsonResource
             'visitor_unit_tariff' => $this->visitor_unit_tariff,
             'visitor_total' => $this->visitor_total,
             'vehicle_total' => $this->vehicle_total,
+
+            // Breakdown promo. Semua angka di sini adalah snapshot saat booking
+            // dibuat, bukan hasil hitung ulang dari promo yang mungkin berubah.
+            'subtotal_before_discount' => $this->subtotal_before_discount,
+            'discount_base' => $this->discount_base,
+            'discount_amount' => $this->discount_amount,
+            'discount_detail' => $this->discount_detail,
+            'promo' => $this->promo_id === null ? null : [
+                'id' => $this->promo_id,
+                'name' => $this->promo_name,
+                'discount_type' => $this->promo_discount_type,
+                'discount_value' => $this->promo_discount_value,
+                'applies_to' => $this->promo_applies_to,
+            ],
+            'promo_skip_reason' => $this->promo_skip_reason,
+
             'total_amount' => $this->total_amount,
 
             'owner' => $this->whenLoaded('user', fn () => $this->user ? [

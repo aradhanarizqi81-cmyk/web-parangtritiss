@@ -1,0 +1,131 @@
+<!-- 06 MODEL PROTOTYPE -->
+<section class="slide">
+  <div class="head">
+    <div class="kicker">05 · Metode Pengembangan</div>
+    <h1>Model <span class="accent">prototype</span>: cepat didemokan, mudah direvisi.</h1>
+    <p class="sub">Setiap putaran menghasilkan versi yang dapat diuji pengguna, lalu disempurnakan pada iterasi berikutnya.</p>
+  </div>
+  <div class="body">
+    <div class="proto">
+      <div class="pstep"><div class="n">01</div><h3>Communication</h3><p>Analisis kebutuhan tiket, kunjungan, aktor, tarif, dan alur lapangan.</p></div>
+      <div class="pstep"><div class="n">02</div><h3>Quick Plan</h3><p>Ruang lingkup per fase, kontrak API, dan prioritas fitur.</p></div>
+      <div class="pstep"><div class="n">03</div><h3>Quick Design</h3><p>ERD, wireframe halaman visitor, loket, gerbang, dan admin.</p></div>
+      <div class="pstep"><div class="n">04</div><h3>Construction</h3><p>Implementasi backend Laravel dan frontend Next.js per fase.</p></div>
+      <div class="pstep"><div class="n">05</div><h3>Delivery &amp; Feedback</h3><p>Demo per peran, evaluasi, lalu revisi pada iterasi berikutnya.</p></div>
+    </div>
+    <div class="loop"><span class="line"></span><span><b>Iterasi:</b> demo → evaluasi → revisi → demo berikutnya</span></div>
+    <div class="grid2" style="margin-top:14px;gap:14px">
+      <div class="card">
+        <div class="tag">Mengapa cocok</div>
+        <h3>Kebutuhan pengguna lapangan mudah berubah</h3>
+        <p>Petugas loket, gerbang, dan admin memiliki alur berbeda. Prototype memungkinkan validasi cepat sebelum fitur diperdalam.</p>
+      </div>
+      <div class="card gold">
+        <div class="tag">Bukti iterasi</div>
+        <h3>Fitur bertambah dari feedback</h3>
+        <p>Promo, indikator keramaian, fasilitas gratis, dan penukaran tiket online ditambahkan setelah alur utama berjalan.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Sistem Tiket &amp; Kunjungan Pantai Parangtritis<span class="dot">·</span>Model Prototype</span><span class="pagenum">06 / 19</span></div>
+</section>
+
+<!-- 07 AKTOR -->
+<section class="slide">
+  <div class="head">
+    <div class="kicker">06 · Analisis Kebutuhan</div>
+    <h1>Empat peran, empat <span class="accent">tanggung jawab</span> berbeda.</h1>
+  </div>
+  <div class="body">
+    <div class="grid2" style="gap:14px">
+      <div class="card">
+        <div class="role"><div class="avatar">VS</div><div><div class="tag" style="margin:0">Visitor</div><h3 style="margin:1px 0 5px">Wisatawan</h3></div></div>
+        <p>Registrasi/login, memilih tanggal dan jumlah wisatawan, memilih kendaraan, melakukan simulasi pembayaran, melihat riwayat, dan mencetak tiket.</p>
+      </div>
+      <div class="card gold">
+        <div class="role"><div class="avatar gold">CS</div><div><div class="tag" style="margin:0">Cashier</div><h3 style="margin:1px 0 5px">Petugas loket</h3></div></div>
+        <p>Membuat transaksi tunai, menghitung tarif dan promo, mengonfirmasi pembayaran, mencetak tiket, serta mengklaim fasilitas pengunjung.</p>
+      </div>
+      <div class="card coral">
+        <div class="role"><div class="avatar coral">GT</div><div><div class="tag" style="margin:0">Gate Staff</div><h3 style="margin:1px 0 5px">Petugas gerbang</h3></div></div>
+        <p>Memindai barcode transaksi, memvalidasi tiket, mencatat check-in, menolak duplikasi, dan mencetak tiket booking online lewat QR penukaran.</p>
+      </div>
+      <div class="card">
+        <div class="role"><div class="avatar">AD</div><div><div class="tag" style="margin:0">Admin</div><h3 style="margin:1px 0 5px">Pengelola</h3></div></div>
+        <p>Mengelola tarif, promo, dan pengguna; memantau keramaian; mengakses dashboard, laporan kunjungan, transaksi, kendaraan, dan identitas.</p>
+      </div>
+    </div>
+    <div class="borderbox" style="margin-top:14px">
+      <h3>Kebutuhan non-fungsional</h3>
+      <div class="chiprow" style="margin-top:8px">
+        <span class="chip">Keamanan token &amp; NIK</span><span class="chip">Konsistensi transaksi</span>
+        <span class="chip">Responsif</span><span class="chip">Audit trail</span><span class="chip">Rate limiting</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Sistem Tiket &amp; Kunjungan Pantai Parangtritis<span class="dot">·</span>Model Prototype</span><span class="pagenum">07 / 19</span></div>
+</section>
+
+<!-- 08 ARSITEKTUR -->
+<section class="slide">
+  <div class="head">
+    <div class="kicker">07 · Arsitektur Sistem</div>
+    <h1>Browser → BFF → API → <span class="accent">MySQL</span>.</h1>
+    <p class="sub">Frontend tidak menyimpan token di localStorage. Token berada di cookie HttpOnly dan diteruskan oleh server Next.js.</p>
+  </div>
+  <div class="body">
+    <div style="display:flex;align-items:stretch;margin-top:6px">
+      <div style="width:240px;border:1px solid var(--line);border-radius:14px;padding:15px 16px;background:linear-gradient(150deg,rgba(255,255,255,.06),rgba(255,255,255,.015))">
+        <div class="tag">Client</div><h3 style="margin:2px 0 8px;font-size:16px">Browser</h3>
+        <p style="margin:0;font-size:11.5px;line-height:1.45;color:var(--muted)">Halaman visitor, loket, gerbang, dan admin. Form, scan barcode, cetak tiket.</p>
+        <div class="chiprow" style="margin-top:10px"><span class="chip">React</span><span class="chip">Tailwind</span></div>
+      </div>
+      <div style="width:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px">
+        <div style="font-size:9px;color:var(--muted);letter-spacing:.5px">HTTPS</div>
+        <div style="width:100%;height:1px;background:rgba(95,208,199,.5);position:relative"><span style="position:absolute;right:-1px;top:-3.5px;border-left:7px solid var(--teal);border-top:3.5px solid transparent;border-bottom:3.5px solid transparent"></span></div>
+      </div>
+      <div style="width:250px;border:1px solid rgba(95,208,199,.3);border-radius:14px;padding:15px 16px;background:linear-gradient(150deg,rgba(95,208,199,.10),rgba(95,208,199,.025))">
+        <div class="tag">BFF</div><h3 style="margin:2px 0 8px;font-size:16px">Next.js Server</h3>
+        <p style="margin:0;font-size:11.5px;line-height:1.45;color:var(--muted)">Route handler memanggil Laravel, menyimpan token di cookie HttpOnly, dan memvalidasi sesi.</p>
+        <div class="chiprow" style="margin-top:10px"><span class="chip">Cookie</span><span class="chip">Route Handler</span></div>
+      </div>
+      <div style="width:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px">
+        <div style="font-size:9px;color:var(--muted);letter-spacing:.5px">JSON</div>
+        <div style="width:100%;height:1px;background:rgba(95,208,199,.5);position:relative"><span style="position:absolute;right:-1px;top:-3.5px;border-left:7px solid var(--teal);border-top:3.5px solid transparent;border-bottom:3.5px solid transparent"></span></div>
+      </div>
+      <div style="width:280px;border:1px solid rgba(242,180,92,.35);border-radius:14px;padding:15px 16px;background:linear-gradient(150deg,rgba(242,180,92,.10),rgba(242,180,92,.025))">
+        <div class="tag" style="color:var(--gold2)">Backend</div><h3 style="margin:2px 0 8px;font-size:16px">Laravel API</h3>
+        <p style="margin:0;font-size:11.5px;line-height:1.45;color:var(--muted)">REST <span style="color:var(--gold2)">/api/v1</span>, Sanctum, role middleware, policy, dan service layer.</p>
+        <div class="chiprow" style="margin-top:10px"><span class="chip gold">Sanctum</span><span class="chip gold">Policy</span><span class="chip gold">Service</span></div>
+      </div>
+      <div style="width:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px">
+        <div style="font-size:9px;color:var(--muted);letter-spacing:.5px">SQL</div>
+        <div style="width:100%;height:1px;background:rgba(95,208,199,.5);position:relative"><span style="position:absolute;right:-1px;top:-3.5px;border-left:7px solid var(--teal);border-top:3.5px solid transparent;border-bottom:3.5px solid transparent"></span></div>
+      </div>
+      <div style="width:216px;border:1px solid var(--line);border-radius:14px;padding:15px 16px;background:linear-gradient(150deg,rgba(255,255,255,.06),rgba(255,255,255,.015))">
+        <div class="tag">Data</div><h3 style="margin:2px 0 8px;font-size:16px">MySQL 8</h3>
+        <p style="margin:0;font-size:11.5px;line-height:1.45;color:var(--muted)">Transaksi, tiket, pembayaran, check-in, fasilitas, promo, audit log.</p>
+        <div class="chiprow" style="margin-top:10px"><span class="chip">InnoDB</span><span class="chip">Index</span></div>
+      </div>
+    </div>
+
+    <div class="grid3" style="margin-top:18px;gap:12px">
+      <div class="card gold" style="padding:13px 16px">
+        <div class="tag">Sumber kebenaran</div>
+        <h3 style="font-size:13px">Harga &amp; status di backend</h3>
+        <p style="font-size:11px">Nilai dari klien diabaikan; promo dihitung server.</p>
+      </div>
+      <div class="card" style="padding:13px 16px">
+        <div class="tag">Keamanan</div>
+        <h3 style="font-size:13px">Token tidak ke JavaScript</h3>
+        <p style="font-size:11px">Cookie HttpOnly + Sanctum Bearer di sisi server.</p>
+      </div>
+      <div class="card coral" style="padding:13px 16px">
+        <div class="tag">Konsistensi</div>
+        <h3 style="font-size:13px">Lock &amp; unique constraint</h3>
+        <p style="font-size:11px">Mencegah check-in, bayar, dan klaim ganda.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Sistem Tiket &amp; Kunjungan Pantai Parangtritis<span class="dot">·</span>Model Prototype</span><span class="pagenum">08 / 19</span></div>
+</section>

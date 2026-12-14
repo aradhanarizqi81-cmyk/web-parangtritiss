@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { apiRequest } from "@/lib/api/client";
 import { cn } from "@/components/ui/cn";
@@ -12,7 +11,6 @@ export default function LogoutButton({
   variant?: "public" | "portal" | "menu";
   className?: string;
 }) {
-  const router = useRouter();
   const [pending, setPending] = useState(false);
 
   async function logout() {
@@ -23,8 +21,9 @@ export default function LogoutButton({
     } catch {
       // Tidak menghentikan proses keluar; cookie akan dibersihkan server.
     } finally {
-      router.replace("/");
-      router.refresh();
+      // Navigasi klien mempertahankan layout root, sehingga header masih
+      // memakai data sesi lama. Muat ulang penuh menghapus data itu sekaligus.
+      window.location.replace("/");
       setPending(false);
     }
   }

@@ -1,0 +1,98 @@
+<!-- 13 FLOW BOOKING -->
+<section class="slide">
+  <div class="head" style="margin-bottom:10px">
+    <div class="kicker">12 · Flowchart · Booking Online</div>
+    <h1>Dari pilih tanggal sampai <span class="accent">tiket terbit</span>.</h1>
+  </div>
+  <div class="body">
+    <div class="flow" id="flow-booking">
+      <div class="flownote" style="left:0;top:4px;width:292px">
+        <b>Simbol</b><br>
+        <span style="font-size:15px">○</span> Mulai / selesai &nbsp; <span style="font-size:15px">▭</span> Proses<br>
+        <span style="font-size:15px">◇</span> Keputusan &nbsp; <span style="font-size:15px">▱</span> Input / output
+        <br><span class="mini">Alur ke bawah = Ya · cabang kanan = Tidak.</span>
+        <span class="mini">Alur mengikuti urutan halaman dan status transaksi.</span>
+      </div>
+      <div class="flownote" style="left:0;top:232px;width:292px">
+        <b>Aturan kunci</b>
+        <span class="mini" style="font-size:10.4px;line-height:1.5;color:#efdcc0">
+          • Booking dibuat dengan status <b>pending</b>.<br>
+          • Tiket <b>tidak</b> dibuat saat booking.<br>
+          • Tiket baru terbit setelah pembayaran <b>success</b>.<br>
+          • Hak fasilitas diberikan bersamaan dengan tiket.
+        </span>
+      </div>
+      <div class="flownote" style="left:0;top:430px;width:292px">
+        <b>Output</b>
+        <span class="mini" style="font-size:10.4px;color:#efdcc0">Tiket individual + barcode grup untuk check-in gerbang.</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Sistem Tiket &amp; Kunjungan Pantai Parangtritis<span class="dot">·</span>Model Prototype</span><span class="pagenum">13 / 19</span></div>
+</section>
+
+<!-- 14 FLOW LOKET -->
+<section class="slide">
+  <div class="head" style="margin-bottom:10px">
+    <div class="kicker">13 · Flowchart · Transaksi Loket</div>
+    <h1>Pembayaran tunai, tiket langsung <span class="accent">tercetak</span>.</h1>
+  </div>
+  <div class="body">
+    <div class="flow" id="flow-counter">
+      <div class="flownote" style="left:0;top:4px;width:292px">
+        <b>Simbol</b><br>
+        <span style="font-size:15px">○</span> Mulai / selesai &nbsp; <span style="font-size:15px">▭</span> Proses<br>
+        <span style="font-size:15px">◇</span> Keputusan &nbsp; <span style="font-size:15px">▱</span> Input / output
+        <br><span class="mini">Alur ke bawah = Ya · cabang kanan = Tidak.</span>
+        <span class="mini">Petugas loket membuat transaksi atas nama pengunjung.</span>
+      </div>
+      <div class="flownote" style="left:0;top:232px;width:292px">
+        <b>Aturan kunci</b>
+        <span class="mini" style="font-size:10.4px;line-height:1.5;color:#efdcc0">
+          • Tarif dan promo dihitung backend.<br>
+          • Pembayaran tunai dikonfirmasi petugas.<br>
+          • Satu transaksi hanya punya satu payment.<br>
+          • Cetak ulang tidak membuat tiket baru.
+        </span>
+      </div>
+      <div class="flownote" style="left:0;top:430px;width:292px">
+        <b>Output</b>
+        <span class="mini" style="font-size:10.4px;color:#efdcc0">Tiket fisik + catatan pencetakan pada audit log.</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Sistem Tiket &amp; Kunjungan Pantai Parangtritis<span class="dot">·</span>Model Prototype</span><span class="pagenum">14 / 19</span></div>
+</section>
+
+<!-- 15 FLOW GATE -->
+<section class="slide">
+  <div class="head" style="margin-bottom:10px">
+    <div class="kicker">14 · Flowchart · Check-in Gerbang</div>
+    <h1>Empat validasi sebelum <span class="accent">check-in</span>.</h1>
+  </div>
+  <div class="body">
+    <div class="flow" id="flow-gate">
+      <div class="flownote" style="left:0;top:4px;width:292px">
+        <b>Simbol</b><br>
+        <span style="font-size:15px">○</span> Mulai / selesai &nbsp; <span style="font-size:15px">▭</span> Proses<br>
+        <span style="font-size:15px">◇</span> Keputusan &nbsp; <span style="font-size:15px">▱</span> Input / output
+        <br><span class="mini">Alur ke bawah = Ya · cabang kanan = Tidak.</span>
+        <span class="mini">Setiap penolakan menampilkan alasan yang berbeda.</span>
+      </div>
+      <div class="flownote" style="left:0;top:232px;width:292px">
+        <b>Urutan validasi</b>
+        <span class="mini" style="font-size:10.4px;line-height:1.5;color:#efdcc0">
+          1. Token barcode ditemukan.<br>
+          2. Pembayaran sukses &amp; status <b>paid</b>.<br>
+          3. Tanggal kunjungan = hari ini.<br>
+          4. Belum pernah check-in.
+        </span>
+      </div>
+      <div class="flownote" style="left:0;top:430px;width:292px">
+        <b>Pengaman</b>
+        <span class="mini" style="font-size:10.4px;color:#efdcc0">Row lock + unique <span style="font-family:Consolas,monospace">transaction_id</span> + satu transaksi database.</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Sistem Tiket &amp; Kunjungan Pantai Parangtritis<span class="dot">·</span>Model Prototype</span><span class="pagenum">15 / 19</span></div>
+</section>

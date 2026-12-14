@@ -23,6 +23,16 @@ use Illuminate\Support\Str;
     'vehicle_total',
     'total_amount',
     'status',
+    'promo_id',
+    'promo_name',
+    'promo_discount_type',
+    'promo_discount_value',
+    'promo_applies_to',
+    'discount_amount',
+    'discount_base',
+    'discount_detail',
+    'promo_skip_reason',
+    'subtotal_before_discount',
 ])]
 class Transaction extends Model
 {
@@ -38,6 +48,11 @@ class Transaction extends Model
             'visitor_total' => 'integer',
             'vehicle_total' => 'integer',
             'total_amount' => 'integer',
+            'promo_id' => 'integer',
+            'promo_discount_value' => 'float',
+            'discount_amount' => 'integer',
+            'discount_base' => 'integer',
+            'subtotal_before_discount' => 'integer',
         ];
     }
 

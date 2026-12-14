@@ -122,12 +122,34 @@ export default async function BookingDetailPage({
           <DetailRow label="Subtotal kendaraan">
             {formatRupiah(booking.vehicle_total)}
           </DetailRow>
+          <DetailRow label="Subtotal sebelum diskon">
+            {formatRupiah(
+              booking.subtotal_before_discount ??
+                booking.visitor_total + booking.vehicle_total,
+            )}
+          </DetailRow>
+          {booking.promo ? (
+            <>
+              <DetailRow label="Promo">{booking.promo.name}</DetailRow>
+              <DetailRow label="Dasar diskon">
+                {formatRupiah(booking.discount_base ?? 0)}
+              </DetailRow>
+              <DetailRow label="Diskon promo">
+                <span className="font-medium text-success">
+                  -{formatRupiah(booking.discount_amount ?? 0)}
+                </span>
+              </DetailRow>
+            </>
+          ) : null}
           <DetailRow label="Total">
             <span className="font-semibold">
               {formatRupiah(booking.total_amount)}
             </span>
           </DetailRow>
         </dl>
+        {booking.discount_detail ? (
+          <p className="mt-2 text-xs text-muted">{booking.discount_detail}</p>
+        ) : null}
       </Card>
 
       <Card className="mt-6">

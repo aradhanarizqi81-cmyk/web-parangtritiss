@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Raleway } from "next/font/google";
 import { Suspense, type ReactNode } from "react";
+import HeaderSpacer from "@/components/layout/header-spacer";
 import SiteFooter from "@/components/layout/site-footer";
 import SiteHeader from "@/components/site-header";
 import "./globals.css";
@@ -34,7 +35,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       className={`${raleway.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-background text-foreground">
-        <Suspense fallback={<div className="h-20 shrink-0 md:h-24" />}>
+        <Suspense fallback={null}>
+          <HeaderSpacer />
+        </Suspense>
+        <Suspense fallback={null}>
           <SiteHeader />
         </Suspense>
         <main className="flex-1">{children}</main>

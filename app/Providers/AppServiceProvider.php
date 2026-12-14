@@ -2,8 +2,10 @@
 
 namespace App\Providers;
 
+use App\Policies\PromoPolicy;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
@@ -48,5 +50,8 @@ class AppServiceProvider extends ServiceProvider
 
             return Limit::perMinute(120)->by($key);
         });
+
+        // Register promo policy
+        Gate::policy(App\Models\Promo::class, PromoPolicy::class);
     }
 }

@@ -1,0 +1,134 @@
+<!-- 16 KENDALA -->
+<section class="slide">
+  <div class="head">
+    <div class="kicker">15 · Masalah &amp; Kendala</div>
+    <h1>Kendala nyata saat <span class="accent">implementasi</span>.</h1>
+    <p class="sub">Sebagian besar kendala muncul di batas antara frontend, backend, database, dan pengujian.</p>
+  </div>
+  <div class="body">
+    <table class="tbl">
+      <thead><tr><th style="width:4%">No</th><th style="width:39%">Kendala &amp; dampak</th><th>Solusi / mitigasi</th></tr></thead>
+      <tbody>
+        <tr><td class="muted">1</td><td><b>Prefix API ganda</b><br><span class="muted">Kartu keramaian mendapat HTTP 404.</span></td><td>Menyelaraskan path BFF dengan route Laravel; <span class="mono">NEXT_PUBLIC_API_URL</span> dibuat konsisten.</td></tr>
+        <tr><td class="muted">2</td><td><b>Cache autoload/route basi</b><br><span class="muted">Error “Target class does not exist”.</span></td><td><span class="mono">php artisan route:clear</span> + <span class="mono">composer dump-autoload</span>.</td></tr>
+        <tr><td class="muted">3</td><td><b>MySQL tidak aktif saat verifikasi</b><br><span class="muted">Migrasi, build, dan E2E tertunda.</span></td><td>Menjalankan <span class="mono">migrate</span>, seed, lalu test di environment yang siap.</td></tr>
+        <tr><td class="muted">4</td><td><b>Filter tanggal beda driver</b><br><span class="muted"><span class="mono">BETWEEN</span> gagal di SQLite.</span></td><td>Interval setengah terbuka <span class="mono">&gt;= from AND &lt; to + 1 hari</span>.</td></tr>
+        <tr><td class="muted">5</td><td><b>Scan gerbang bersamaan</b><br><span class="muted">Risiko check-in ganda.</span></td><td><span class="mono">lockForUpdate</span> + unique <span class="mono">transaction_checkins.transaction_id</span> + DB transaction.</td></tr>
+        <tr><td class="muted">6</td><td><b>Pembayaran/klaim ganda</b><br><span class="muted">Dua baris pembayaran atau klaim.</span></td><td>Unique <span class="mono">payments.transaction_id</span> dan <span class="mono">(ticket_id, facility_id)</span> + update bersyarat.</td></tr>
+        <tr><td class="muted">7</td><td><b>Harga dikirim dari frontend</b><br><span class="muted">Risiko manipulasi nominal/diskon.</span></td><td>Perhitungan hanya di backend; nilai klien diabaikan.</td></tr>
+        <tr><td class="muted">8</td><td><b>NIK &amp; token sensitif</b><br><span class="muted">Risiko kebocoran data pribadi.</span></td><td>Enkripsi NIK, masking laporan, cookie HttpOnly, audit tanpa NIK mentah.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="foot"><span>Sistem Tiket &amp; Kunjungan Pantai Parangtritis<span class="dot">·</span>Model Prototype</span><span class="pagenum">16 / 19</span></div>
+</section>
+
+<!-- 17 PENGUJIAN -->
+<section class="slide">
+  <div class="head">
+    <div class="kicker">16 · Pengujian</div>
+    <h1>Diuji per alur, bukan hanya <span class="accent">tampilan</span>.</h1>
+  </div>
+  <div class="body">
+    <div class="grid3" style="gap:14px">
+      <div class="stat"><div class="big">17</div><div class="lbl">file test PHPUnit untuk backend</div></div>
+      <div class="stat"><div class="big">4</div><div class="lbl">peran diuji sesuai hak akses</div></div>
+      <div class="stat"><div class="big">3</div><div class="lbl">jalur transaksi: online, loket, gerbang</div></div>
+    </div>
+    <div class="grid2" style="margin-top:16px;gap:16px">
+      <div class="card">
+        <div class="tag">Cakupan</div>
+        <h3 style="margin-bottom:9px">Skenario yang diuji</h3>
+        <div class="chiprow">
+          <span class="chip">Auth &amp; role</span><span class="chip">Booking</span><span class="chip">Loket</span>
+          <span class="chip">Gerbang</span><span class="chip">Promo</span><span class="chip">Fasilitas</span>
+          <span class="chip">Laporan</span><span class="chip">Skema DB</span><span class="chip">E2E journey</span>
+        </div>
+      </div>
+      <div class="card gold">
+        <div class="tag">Skenario promo</div>
+        <h3 style="margin-bottom:9px">15 kasus batas</h3>
+        <p>Tanpa promo · persen · nominal · kedaluwarsa · belum mulai · nonaktif · soft delete · promo bentrok · min purchase · max discount · potongan melebihi subtotal · manipulasi klien.</p>
+      </div>
+    </div>
+    <div class="borderbox" style="margin-top:16px">
+      <h3>Pipeline verifikasi</h3>
+      <div class="chiprow" style="margin-top:7px">
+        <span class="chip">php artisan test</span><span class="chip">npm run lint</span><span class="chip">npm run typecheck</span>
+        <span class="chip">npm run test</span><span class="chip">npm run build</span><span class="chip">Playwright E2E</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Sistem Tiket &amp; Kunjungan Pantai Parangtritis<span class="dot">·</span>Model Prototype</span><span class="pagenum">17 / 19</span></div>
+</section>
+
+<!-- 18 KESIMPULAN -->
+<section class="slide">
+  <div class="head">
+    <div class="kicker">17 · Kesimpulan</div>
+    <h1>Prototype berhasil, dengan <span class="accent">catatan</span>.</h1>
+  </div>
+  <div class="body">
+    <div class="grid2" style="gap:13px">
+      <div class="card gold">
+        <div class="tag">01 · Hasil</div>
+        <h3>Sistem tiket end-to-end</h3>
+        <p>Empat peran dan tiga jalur transaksi berjalan: booking online, loket, dan check-in gerbang.</p>
+      </div>
+      <div class="card">
+        <div class="tag">02 · Arsitektur</div>
+        <h3>Backend sebagai sumber kebenaran</h3>
+        <p>Tarif, promo, status, tiket, check-in, dan otorisasi tidak diserahkan ke frontend.</p>
+      </div>
+      <div class="card">
+        <div class="tag">03 · Metode</div>
+        <h3>Prototype mempercepat revisi</h3>
+        <p>Demo per fase memunculkan promo, keramaian, fasilitas, dan penukaran tiket online.</p>
+      </div>
+      <div class="card coral">
+        <div class="tag">04 · Konsistensi</div>
+        <h3>Data tidak mudah duplikat</h3>
+        <p>Row lock, unique constraint, DB transaction, dan snapshot tarif/promo menjaga histori.</p>
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:14px;gap:14px">
+      <div class="callout"><b>Keterbatasan:</b> pembayaran masih simulasi, belum diuji beban, hysteresis keramaian belum persisten, dan verifikasi MySQL/E2E perlu environment siap.</div>
+      <div class="callout"><b>Saran utama:</b> integrasi payment gateway, QR dinamis, monitoring, uji keamanan/beban, lalu deployment produksi.</div>
+    </div>
+  </div>
+  <div class="foot"><span>Sistem Tiket &amp; Kunjungan Pantai Parangtritis<span class="dot">·</span>Model Prototype</span><span class="pagenum">18 / 19</span></div>
+</section>
+
+<!-- 19 SARAN -->
+<section class="slide">
+  <div class="head">
+    <div class="kicker">18 · Saran &amp; Penutup</div>
+    <h1>Langkah berikutnya menuju <span class="accent">produksi</span>.</h1>
+  </div>
+  <div class="body">
+    <div class="grid3" style="gap:12px">
+      <div class="card gold"><div class="tag">01</div><h3>Payment gateway</h3><p>Ganti simulasi dengan Midtrans/Xendit dan tangani callback secara idempoten.</p></div>
+      <div class="card"><div class="tag">02</div><h3>QR dinamis</h3><p>Token check-in berumur pendek untuk mengurangi risiko screenshot/duplikasi.</p></div>
+      <div class="card"><div class="tag">03</div><h3>Monitoring</h3><p>Log terpusat, alert error, backup database, dan metrik performa.</p></div>
+      <div class="card coral"><div class="tag">04</div><h3>Uji keamanan &amp; beban</h3><p>Pentest, rate limit, uji konkurensi scan, dan load test musim ramai.</p></div>
+      <div class="card"><div class="tag">05</div><h3>Deployment</h3><p>CI/CD, HTTPS, environment terpisah, dan migrasi terkontrol.</p></div>
+      <div class="card"><div class="tag">06</div><h3>Audit &amp; retensi</h3><p>Kebijakan retensi NIK, akses berbasis peran, dan audit berkala.</p></div>
+    </div>
+    <div style="margin-top:22px;display:flex;align-items:flex-end;justify-content:space-between;border-top:1px solid var(--line);padding-top:18px">
+      <div>
+        <div class="kicker" style="margin-bottom:8px">Penutup</div>
+        <div class="bigthanks">Terima <span>kasih</span>.</div>
+      </div>
+      <div style="text-align:right;font-size:11.5px;color:var(--muted);line-height:1.6">
+        Sistem Tiket &amp; Kunjungan Pantai Parangtritis<br>
+        Model Prototype · Program RPL<br>
+        <span style="color:var(--gold2)">Sesi tanya jawab</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Sistem Tiket &amp; Kunjungan Pantai Parangtritis<span class="dot">·</span>Model Prototype</span><span class="pagenum">19 / 19</span></div>
+</section>
+
+<script src="render.js"></script>
+</body>
+</html>

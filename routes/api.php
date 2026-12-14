@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Admin\CrowdController;
 use App\Http\Controllers\Api\V1\Admin\DashboardController;
+use App\Http\Controllers\Api\V1\Admin\PromoController;
 use App\Http\Controllers\Api\V1\Admin\Report\IdentityReportController;
 use App\Http\Controllers\Api\V1\Admin\Report\TransactionReportController;
 use App\Http\Controllers\Api\V1\Admin\Report\VehicleReportController;
@@ -15,6 +17,8 @@ use App\Http\Controllers\Api\V1\Counter\TransactionController as CounterTransact
 use App\Http\Controllers\Api\V1\Gate\CheckInController as GateCheckInController;
 use App\Http\Controllers\Api\V1\Gate\PrintController as GatePrintController;
 use App\Http\Controllers\Api\V1\TransactionController;
+use App\Http\Controllers\Api\CrowdStatusController;
+use App\Http\Controllers\Api\PublicPromoController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -29,6 +33,18 @@ use Illuminate\Support\Facades\Route;
 
 Route::post('/auth/register', [AuthController::class, 'register']);
 Route::post('/auth/login', [AuthController::class, 'login']);
+
+/*
+ * Baca-only status keramaian untuk pengunjung (cached 60 detik).
+ * Hanya level dan label, tanpa angka mentah.
+ */
+Route::get('/crowd-status', [CrowdStatusController::class, 'index']);
+
+/*
+ * Promo untuk wisatawan: read-only dan tanpa login. Endpoint CRUD admin
+ * tetap berada di dalam grup role:admin di bawah.
+ */
+Route::get('/promos', [PublicPromoController::class, 'index']);
 
 Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('/auth/me', [AuthController::class, 'me']);
@@ -143,6 +159,17 @@ Route::middleware('auth:sanctum')->group(function (): void {
     */
     Route::middleware('role:admin')->prefix('admin')->group(function (): void {
         Route::get('/dashboard', [DashboardController::class, 'show']);
+
+        Route::get('/promos', [PromoController::class, 'index']);
+        Route::post('/promos', [PromoController::class, 'store']);
+        Route::put('/promos/{promo}', [PromoController::class, 'update']);
+        Route::delete('/promos/{promo}', [PromoController::class, 'destroy']);
+
+        // Public read-only endpoint for active promos
+        Route::get('/promos/active', [PromoController::class, 'active']);
+
+        // Admin crowd status endpoint
+        Route::get('/crowd', [CrowdController::class, 'index']);
 
         Route::get('/reports/visits', [VisitReportController::class, 'index']);
         Route::get('/reports/visits/export', [VisitReportController::class, 'export']);

@@ -1,12 +1,18 @@
 "use client";
 
 import { useState, useCallback } from "react";
+import { apiRequest } from "@/lib/api/client";
+import { ApiError } from "@/lib/api/errors";
+import type { User } from "@/lib/api/types";
+import { roleLabel, staffDestination } from "@/lib/auth/roles";
 
 interface StaffLoginFormProps {
   onSwitchToLogin: () => void;
   firstFocusableRef: React.RefObject<HTMLElement | null>;
   lastFocusableRef: React.RefObject<HTMLElement | null>;
 }
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function StaffLoginForm({
   onSwitchToLogin,
@@ -20,38 +26,61 @@ export default function StaffLoginForm({
   const [serverError, setServerError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
 
-  const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
   const handleSubmit = useCallback(
     async (e: React.FormEvent) => {
       e.preventDefault();
       setFieldErrors({});
       setServerError(null);
 
-      let valid = true;
-      if (!email.trim()) {
-        setFieldErrors((p) => ({ ...p, email: "Email dinas wajib diisi." }));
-        valid = false;
-      } else if (!EMAIL_PATTERN.test(email)) {
-        setFieldErrors((p) => ({ ...p, email: "Format email dinas tidak valid." }));
-        valid = false;
+      const value = email.trim();
+      const nextErrors: { email?: string; password?: string } = {};
+
+      if (value === "") {
+        nextErrors.email = "Email dinas wajib diisi.";
+      } else if (!EMAIL_PATTERN.test(value)) {
+        nextErrors.email = "Format email dinas tidak valid.";
       }
-      if (!password) {
-        setFieldErrors((p) => ({ ...p, password: "Kata sandi wajib diisi." }));
-        valid = false;
+      if (password === "") {
+        nextErrors.password = "Password wajib diisi.";
       }
-      if (!valid) return;
+      if (Object.keys(nextErrors).length > 0) {
+        setFieldErrors(nextErrors);
+        return;
+      }
 
       setPending(true);
       try {
-        await new Promise((resolve) => setTimeout(resolve, 1200));
-      } catch {
-        setServerError("Gagal masuk. Periksa kembali email dan kata sandi dinas.");
+        const response = await apiRequest<{ data: User }>("/api/auth/login", {
+          email: value,
+          password,
+        });
+        const destination = staffDestination(response.data.role);
+
+        if (!destination) {
+          // Sesi sudah dibuat backend sebelum role dicek; cabut agar akun
+          // wisatawan tidak tertinggal masuk lewat portal operasional.
+          await apiRequest("/api/auth/logout", {}).catch(() => undefined);
+          setServerError(
+            `Akun ini terdaftar sebagai ${roleLabel(response.data.role)}, sehingga tidak dapat memakai portal operasional.`,
+          );
+          return;
+        }
+
+        window.location.replace(destination);
+      } catch (error) {
+        if (error instanceof ApiError) {
+          const emailError = error.errors?.email?.[0];
+          const passwordError = error.errors?.password?.[0];
+          setFieldErrors({ email: emailError, password: passwordError });
+          setServerError(emailError || passwordError ? null : error.message);
+        } else {
+          setServerError("Terjadi kesalahan yang tidak terduga.");
+        }
       } finally {
         setPending(false);
       }
     },
-    [email, password]
+    [email, password],
   );
 
   const inputError = (key: string) => fieldErrors[key as keyof typeof fieldErrors];
@@ -59,7 +88,7 @@ export default function StaffLoginForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
       <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-[var(--auth-primary)]/10 text-[var(--auth-primary)] text-[11px] font-semibold uppercase tracking-[0.14em]">
-        Akses Pegawai
+        Akses pegawai
       </span>
 
       <label
@@ -105,7 +134,7 @@ export default function StaffLoginForm({
         htmlFor="auth-staff-password"
         className="text-[13px] font-medium text-[var(--auth-text)]"
       >
-        Kata sandi
+        Password
       </label>
       <div className="relative">
         <svg
@@ -130,12 +159,12 @@ export default function StaffLoginForm({
           aria-invalid={!!inputError("password") ? true : undefined}
           aria-describedby={inputError("password") ? "auth-staff-password-error" : undefined}
           className={`w-full min-h-[44px] rounded-full pl-10 pr-14 py-2.5 text-sm text-[var(--auth-text)] bg-[var(--auth-input-bg)] border border-transparent placeholder-[var(--auth-muted)] focus:border-[var(--auth-input-focus)] focus:ring-2 focus:ring-[var(--auth-input-focus)] focus:ring-offset-0 disabled:opacity-55 transition-all ${inputError("password") ? "border-[var(--auth-error)] focus:ring-[var(--auth-error)]" : ""}`}
-          placeholder="Masukkan kata sandi"
+          placeholder="Masukkan password"
         />
         <button
           type="button"
           onClick={() => setShowPassword((v) => !v)}
-          aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+          aria-label={showPassword ? "Sembunyikan password" : "Tampilkan password"}
           className="absolute right-3 top-3 p-1 text-[var(--auth-muted)] hover:text-[var(--auth-title)] transition-colors"
         >
           {showPassword ? (
@@ -189,14 +218,20 @@ export default function StaffLoginForm({
             Memeriksa…
           </>
         ) : (
-          <>
-            Masuk sebagai petugas
-          </>
+          <>Masuk ke portal</>
         )}
       </button>
 
       <p className="mt-4 text-center text-[12px] text-[var(--auth-muted)] leading-5">
-        Hanya untuk akun dinas yang terdaftar.
+        Anda wisatawan?{" "}
+        <button
+          type="button"
+          onClick={onSwitchToLogin}
+          ref={lastFocusableRef as React.RefObject<HTMLButtonElement>}
+          className="font-semibold text-[var(--auth-link)] underline underline-offset-4 transition-colors"
+        >
+          Masuk melalui portal wisatawan
+        </button>
       </p>
     </form>
   );

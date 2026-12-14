@@ -18,6 +18,7 @@ use App\Models\Visitor;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use App\Services\PromoPricingService;
 
 /**
  * Online booking workflow.
@@ -32,6 +33,7 @@ class BookingTransactionService
     public function __construct(
         private readonly PricingService $pricing,
         private readonly FacilityEntitlementService $facilities,
+        private readonly PromoPricingService $promoPricing,
     ) {}
 
     /**
@@ -49,6 +51,31 @@ class BookingTransactionService
             // Recomputed from the database, never taken from the request.
             $quote = $this->pricing->quote(count($visitors), $vehicleLines);
 
+            // --- PROMO PRICING START ---
+            // Eligibility memakai tanggal kunjungan, bukan tanggal pembuatan
+            // booking. Semua nominal tetap berasal dari backend.
+            $visitDate = $data['visit_date'] instanceof \DateTimeInterface
+                ? $data['visit_date']->format('Y-m-d')
+                : (string) $data['visit_date'];
+            $subtotalBeforeDiscount = $quote['visitor_total'] + $quote['vehicle_total'];
+
+            $promoResult = $this->promoPricing->calculate([
+                'visit_date' => $visitDate,
+                'visitor_count' => count($visitors),
+                'visitor_total' => $quote['visitor_total'],
+                'vehicle_total' => $quote['vehicle_total'],
+                'visitor_unit_tariff' => $quote['visitor_unit_tariff'],
+                'subtotal_before_discount' => $subtotalBeforeDiscount,
+            ]);
+
+            $discountAmount = $promoResult['discount_amount'];
+            $finalTotal = $promoResult['final_total'];
+            $promoId = $promoResult['promo_id'];
+            $promoName = $promoResult['promo_name'];
+            $promoDiscountType = $promoResult['promo_discount_type'];
+            $discountDetail = $promoResult['discount_detail'];
+            // --- PROMO PRICING END ---
+
             $transaction = Transaction::create([
                 // Ownership comes from the authenticated session, never from
                 // any `user_id` the client may have sent.
@@ -60,8 +87,20 @@ class BookingTransactionService
                 'visitor_unit_tariff' => $quote['visitor_unit_tariff'],
                 'visitor_total' => $quote['visitor_total'],
                 'vehicle_total' => $quote['vehicle_total'],
-                'total_amount' => $quote['total_amount'],
+                'total_amount' => $finalTotal, // Gunakan total setelah diskon
                 'status' => TransactionStatus::Pending,
+                // Snapshot promo: angka yang dipakai saat booking dibuat,
+                // sehingga perubahan promo kemudian tidak mengubah riwayat.
+                'promo_id' => $promoId,
+                'promo_name' => $promoName,
+                'promo_discount_type' => $promoDiscountType,
+                'promo_discount_value' => $promoResult['promo_discount_value'],
+                'promo_applies_to' => $promoResult['promo_applies_to'],
+                'discount_amount' => $discountAmount,
+                'discount_base' => $promoResult['discount_base'],
+                'discount_detail' => $discountDetail,
+                'promo_skip_reason' => $promoResult['promo_skip_reason'],
+                'subtotal_before_discount' => $subtotalBeforeDiscount,
             ]);
 
             foreach ($visitors as $visitorRow) {
@@ -84,7 +123,7 @@ class BookingTransactionService
             Payment::create([
                 'transaction_id' => $transaction->id,
                 'method' => PaymentMethod::Simulation,
-                'amount' => $quote['total_amount'],
+                'amount' => $finalTotal,
                 'status' => PaymentStatus::Pending,
                 // Server-issued token the client must present to simulate
                 // settlement. Never derived from anything the client sent.
@@ -95,7 +134,14 @@ class BookingTransactionService
                 'transaction_code' => $transaction->transaction_code,
                 'visitor_count' => count($visitors),
                 'vehicle_total' => $quote['vehicle_total'],
-                'total_amount' => $quote['total_amount'],
+                'total_amount' => $finalTotal,
+                'discount_amount' => $discountAmount,
+                'discount_base' => $promoResult['discount_base'],
+                'promo_id' => $promoId,
+                'promo_name' => $promoName,
+                'promo_applies_to' => $promoResult['promo_applies_to'],
+                'promo_skip_reason' => $promoResult['promo_skip_reason'],
+                'discount_detail' => $discountDetail,
             ]);
 
             return $transaction;

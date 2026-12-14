@@ -77,6 +77,18 @@ export type BookingTransaction = {
   visitor_unit_tariff: number;
   visitor_total: number;
   vehicle_total: number;
+  subtotal_before_discount: number | null;
+  discount_base: number | null;
+  discount_amount: number | null;
+  discount_detail: string | null;
+  promo: {
+    id: number;
+    name: string;
+    discount_type: string;
+    discount_value: number;
+    applies_to: string;
+  } | null;
+  promo_skip_reason: string | null;
   total_amount: number;
   owner: { id: number; name: string } | null;
   visitors: BookingVisitor[];

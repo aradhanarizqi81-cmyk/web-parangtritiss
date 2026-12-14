@@ -1,0 +1,1 @@
+{"nodes": [{"id": "$graphify-root$_test_class_php", "label": "test_class.php", "file_type": "code", "source_file": "test_class.php", "source_location": "L1"}], "edges": [], "raw_calls": [], "php_type_table": {"path": "$graphify-root$/test_class.php", "table": {"c": "ReflectionClass"}}}

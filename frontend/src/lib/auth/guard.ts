@@ -18,6 +18,9 @@ export const getCurrentUser = cache(async (): Promise<User | null> => {
 
   const result = await laravelFetch<{ data: User }>("/api/v1/auth/me", {
     token,
+    // Header memakai data ini; batas waktu pendek supaya navbar tidak
+    // menggantung lama saat backend lambat.
+    timeoutMs: 4000,
   });
 
   if (!result.ok) return null;

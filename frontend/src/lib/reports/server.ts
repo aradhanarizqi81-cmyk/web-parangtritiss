@@ -11,6 +11,7 @@ import type {
   VehicleRow,
   VisitRow,
   VisitSummary,
+  Promo,
 } from "./types";
 
 const NO_SESSION: ApiResult<never> = {
@@ -84,5 +85,42 @@ export function fetchIdentityReport(
   return get<{ data: IdentityRow[]; meta: PageMeta }>(
     "/api/v1/admin/reports/identities",
     filters,
+  );
+}
+
+export function fetchPromos(): Promise<ApiResult<{ data: Promo[] }>> {
+  return get<{ data: Promo[] }>("/api/v1/admin/promos", {});
+}
+
+export function createPromo(
+  data: Record<string, unknown>,
+): Promise<ApiResult<{ data: Promo }>> {
+  return laravelFetch<{ data: Promo }>("/api/v1/admin/promos", {
+    method: "POST",
+    body: data,
+  });
+}
+
+export function updatePromo(
+  id: string | number,
+  data: Record<string, unknown>,
+): Promise<ApiResult<{ data: Promo }>> {
+  return laravelFetch<{ data: Promo }>(
+    `/api/v1/admin/promos/${id}`,
+    {
+      method: "PUT",
+      body: data,
+    },
+  );
+}
+
+export function deletePromo(
+  id: string | number,
+): Promise<ApiResult<{ message: string }>> {
+  return laravelFetch<{ message: string }>(
+    `/api/v1/admin/promos/${id}`,
+    {
+      method: "DELETE",
+    },
   );
 }

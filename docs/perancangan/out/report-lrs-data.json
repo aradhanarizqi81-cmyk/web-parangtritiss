@@ -1,0 +1,1499 @@
+{
+  "title": "Logical Record Structure",
+  "subject": "Platform Pendaftaran dan Pengelolaan Data Kunjungan Wisatawan Pantai Parangtritis Berbasis Web",
+  "figure": {
+    "id": 3,
+    "file": "gambar-03-lrs.png",
+    "caption": "Logical Record Structure: 14 tabel dan 144 kolom dengan penanda kunci primer, kunci asing, kolom unik, serta garis relasi berkardinalitas 1:N dan 1:1. Ditempatkan pada lembar A3 agar seluruh nama kolom terbaca."
+  },
+  "legend": [
+    [
+      "Kotak",
+      "Tabel",
+      "Satu kotak mewakili satu tabel, nama tabel di kepala kotak"
+    ],
+    [
+      "Baris",
+      "Kolom",
+      "Satu baris memuat nama kolom dan tipe datanya"
+    ],
+    [
+      "PK",
+      "Kunci primer",
+      "Nama kolom tebal dan bergaris bawah"
+    ],
+    [
+      "FK",
+      "Kunci asing",
+      "Badge FK dan garis penghubung ke tabel induk"
+    ],
+    [
+      "FK*",
+      "Kunci asing logis",
+      "Badge FK*, garis putus-putus, tanpa constraint basis data"
+    ],
+    [
+      "U",
+      "Kolom unik",
+      "Nilai kolom tidak boleh ganda"
+    ],
+    [
+      "1 / N",
+      "Kardinalitas",
+      "Satu baris induk memiliki banyak baris anak"
+    ],
+    [
+      "1 / 1",
+      "Kardinalitas",
+      "Satu baris berpasangan tepat satu baris"
+    ]
+  ],
+  "tables": [
+    {
+      "name": "users",
+      "label": "USERS",
+      "desc": "Akun pengguna: wisatawan, admin, kasir loket, dan petugas gerbang.",
+      "note": "",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "key": "PK",
+          "nul": "tidak",
+          "symbol": "Nama tebal dan bergaris bawah",
+          "note": ""
+        },
+        {
+          "name": "name",
+          "type": "varchar",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "email",
+          "type": "varchar",
+          "key": "U",
+          "nul": "tidak",
+          "symbol": "Badge U, nilai unik",
+          "note": ""
+        },
+        {
+          "name": "email_verified_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "password",
+          "type": "varchar",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "role",
+          "type": "varchar",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Baris biasa",
+          "note": "visitor/admin/cashier/gate_staff"
+        },
+        {
+          "name": "phone",
+          "type": "varchar(32)",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "remember_token",
+          "type": "varchar(100)",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Baris biasa",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "name": "tariffs",
+      "label": "TARIFFS",
+      "desc": "Master tarif non-kendaraan (tarif wisatawan) yang dipakai PricingService.",
+      "note": "",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "key": "PK",
+          "nul": "tidak",
+          "symbol": "Nama tebal dan bergaris bawah",
+          "note": ""
+        },
+        {
+          "name": "code",
+          "type": "varchar",
+          "key": "U",
+          "nul": "tidak",
+          "symbol": "Badge U, nilai unik",
+          "note": ""
+        },
+        {
+          "name": "name",
+          "type": "varchar",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "unit_tariff",
+          "type": "int",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Baris biasa",
+          "note": "default true"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Baris biasa",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "name": "vehicle_types",
+      "label": "VEHICLE_TYPES",
+      "desc": "Master jenis kendaraan beserta tarif satuannya.",
+      "note": "",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "key": "PK",
+          "nul": "tidak",
+          "symbol": "Nama tebal dan bergaris bawah",
+          "note": ""
+        },
+        {
+          "name": "code",
+          "type": "varchar",
+          "key": "U",
+          "nul": "tidak",
+          "symbol": "Badge U, nilai unik",
+          "note": "motorcycle/car/bus_truck"
+        },
+        {
+          "name": "name",
+          "type": "varchar",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "unit_tariff",
+          "type": "int",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Baris biasa",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "name": "transactions",
+      "label": "TRANSACTIONS",
+      "desc": "Kepala transaksi kunjungan (booking online maupun loket) beserta snapshot tarif dan promo.",
+      "note": "Snapshot tarif dan promo disimpan agar nilai transaksi historis tidak berubah ketika tarif/promo diperbarui.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "key": "PK",
+          "nul": "tidak",
+          "symbol": "Nama tebal dan bergaris bawah",
+          "note": ""
+        },
+        {
+          "name": "transaction_code",
+          "type": "varchar",
+          "key": "U",
+          "nul": "tidak",
+          "symbol": "Badge U, nilai unik",
+          "note": "TRX-YYYYMMDD-XXXXXX"
+        },
+        {
+          "name": "barcode_token",
+          "type": "varchar",
+          "key": "U",
+          "nul": "tidak",
+          "symbol": "Badge U, nilai unik",
+          "note": "token check-in gerbang"
+        },
+        {
+          "name": "user_id",
+          "type": "bigint",
+          "key": "FK",
+          "nul": "ya",
+          "symbol": "Badge FK, garis ke tabel induk",
+          "note": "pemilik booking online"
+        },
+        {
+          "name": "cashier_user_id",
+          "type": "bigint",
+          "key": "FK",
+          "nul": "ya",
+          "symbol": "Badge FK, garis ke tabel induk",
+          "note": "kasir pencatat"
+        },
+        {
+          "name": "source",
+          "type": "varchar",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Baris biasa",
+          "note": "online/counter"
+        },
+        {
+          "name": "visit_date",
+          "type": "date",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "visitor_count",
+          "type": "smallint",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "visitor_unit_tariff",
+          "type": "int",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Baris biasa",
+          "note": "snapshot"
+        },
+        {
+          "name": "visitor_total",
+          "type": "int",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "vehicle_total",
+          "type": "int",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "total_amount",
+          "type": "int",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "status",
+          "type": "varchar",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Baris biasa",
+          "note": "pending/paid/checked_in/cancelled"
+        },
+        {
+          "name": "redemption_token",
+          "type": "varchar(64)",
+          "key": "U",
+          "nul": "ya",
+          "symbol": "Badge U, nilai unik",
+          "note": "penukaran tiket online"
+        },
+        {
+          "name": "redeemed_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "redeemed_by_user_id",
+          "type": "bigint",
+          "key": "FK",
+          "nul": "ya",
+          "symbol": "Badge FK, garis ke tabel induk",
+          "note": ""
+        },
+        {
+          "name": "promo_id",
+          "type": "bigint",
+          "key": "FK*",
+          "nul": "ya",
+          "symbol": "Badge FK*, garis putus-putus",
+          "note": "FK logis ke promos.id"
+        },
+        {
+          "name": "promo_name",
+          "type": "varchar",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "promo_discount_type",
+          "type": "varchar",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "promo_discount_value",
+          "type": "decimal(8,2)",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "promo_applies_to",
+          "type": "varchar(20)",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "discount_amount",
+          "type": "decimal(10,2)",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "discount_base",
+          "type": "int",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "subtotal_before_discount",
+          "type": "decimal(10,2)",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "discount_detail",
+          "type": "text",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "promo_skip_reason",
+          "type": "varchar(100)",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Baris biasa",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "name": "visitors",
+      "label": "VISITORS",
+      "desc": "Data setiap wisatawan anggota rombongan pada satu transaksi. NIK disimpan terenkripsi.",
+      "note": "",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "key": "PK",
+          "nul": "tidak",
+          "symbol": "Nama tebal dan bergaris bawah",
+          "note": ""
+        },
+        {
+          "name": "transaction_id",
+          "type": "bigint",
+          "key": "FK",
+          "nul": "tidak",
+          "symbol": "Badge FK, garis ke tabel induk",
+          "note": ""
+        },
+        {
+          "name": "full_name",
+          "type": "varchar",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "nik",
+          "type": "text",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Baris biasa",
+          "note": "terenkripsi (Laravel encrypted cast)"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Baris biasa",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "name": "tickets",
+      "label": "TICKETS",
+      "desc": "Tiket individual: satu tiket untuk satu wisatawan, diterbitkan setelah pembayaran sukses.",
+      "note": "",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "key": "PK",
+          "nul": "tidak",
+          "symbol": "Nama tebal dan bergaris bawah",
+          "note": ""
+        },
+        {
+          "name": "transaction_id",
+          "type": "bigint",
+          "key": "FK",
+          "nul": "tidak",
+          "symbol": "Badge FK, garis ke tabel induk",
+          "note": ""
+        },
+        {
+          "name": "visitor_id",
+          "type": "bigint",
+          "key": "FK, U",
+          "nul": "tidak",
+          "symbol": "Badge FK, garis ke tabel induk",
+          "note": ""
+        },
+        {
+          "name": "ticket_code",
+          "type": "varchar",
+          "key": "U",
+          "nul": "tidak",
+          "symbol": "Badge U, nilai unik",
+          "note": "TKT-YYYYMMDD-XXXXXXXX"
+        },
+        {
+          "name": "status",
+          "type": "varchar",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Baris biasa",
+          "note": "issued/printed/used/void"
+        },
+        {
+          "name": "printed_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Baris biasa",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "name": "payments",
+      "label": "PAYMENTS",
+      "desc": "Catatan pembayaran; satu transaksi hanya memiliki satu baris pembayaran.",
+      "note": "",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "key": "PK",
+          "nul": "tidak",
+          "symbol": "Nama tebal dan bergaris bawah",
+          "note": ""
+        },
+        {
+          "name": "transaction_id",
+          "type": "bigint",
+          "key": "FK, U",
+          "nul": "tidak",
+          "symbol": "Badge FK, garis ke tabel induk",
+          "note": ""
+        },
+        {
+          "name": "method",
+          "type": "varchar",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Baris biasa",
+          "note": "cash/simulation"
+        },
+        {
+          "name": "amount",
+          "type": "int",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "status",
+          "type": "varchar",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Baris biasa",
+          "note": "pending/success/failed"
+        },
+        {
+          "name": "received_by_user_id",
+          "type": "bigint",
+          "key": "FK",
+          "nul": "ya",
+          "symbol": "Badge FK, garis ke tabel induk",
+          "note": "petugas penerima tunai"
+        },
+        {
+          "name": "reference",
+          "type": "varchar",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Baris biasa",
+          "note": "referensi simulasi SIM-..."
+        },
+        {
+          "name": "paid_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Baris biasa",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "name": "transaction_vehicles",
+      "label": "TRANSACTION_VEHICLES",
+      "desc": "Rincian kendaraan per transaksi (unik per jenis kendaraan) dengan snapshot tarif.",
+      "note": "",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "key": "PK",
+          "nul": "tidak",
+          "symbol": "Nama tebal dan bergaris bawah",
+          "note": ""
+        },
+        {
+          "name": "transaction_id",
+          "type": "bigint",
+          "key": "FK",
+          "nul": "tidak",
+          "symbol": "Badge FK, garis ke tabel induk",
+          "note": ""
+        },
+        {
+          "name": "vehicle_type_id",
+          "type": "bigint",
+          "key": "FK",
+          "nul": "tidak",
+          "symbol": "Badge FK, garis ke tabel induk",
+          "note": ""
+        },
+        {
+          "name": "quantity",
+          "type": "smallint",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "unit_tariff",
+          "type": "int",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Baris biasa",
+          "note": "snapshot"
+        },
+        {
+          "name": "subtotal",
+          "type": "int",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Baris biasa",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "name": "transaction_checkins",
+      "label": "TRANSACTION_CHECKINS",
+      "desc": "Rekaman check-in gerbang; satu transaksi hanya boleh check-in satu kali.",
+      "note": "",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "key": "PK",
+          "nul": "tidak",
+          "symbol": "Nama tebal dan bergaris bawah",
+          "note": ""
+        },
+        {
+          "name": "transaction_id",
+          "type": "bigint",
+          "key": "FK, U",
+          "nul": "tidak",
+          "symbol": "Badge FK, garis ke tabel induk",
+          "note": ""
+        },
+        {
+          "name": "validated_by",
+          "type": "bigint",
+          "key": "FK",
+          "nul": "ya",
+          "symbol": "Badge FK, garis ke tabel induk",
+          "note": "petugas gerbang"
+        },
+        {
+          "name": "checked_in_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "visitor_count_checked_in",
+          "type": "smallint",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Baris biasa",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "name": "audit_logs",
+      "label": "AUDIT_LOGS",
+      "desc": "Jejak aktivitas sistem: perubahan tarif, tindakan admin, pencetakan ulang tiket.",
+      "note": "",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "key": "PK",
+          "nul": "tidak",
+          "symbol": "Nama tebal dan bergaris bawah",
+          "note": ""
+        },
+        {
+          "name": "user_id",
+          "type": "bigint",
+          "key": "FK",
+          "nul": "ya",
+          "symbol": "Badge FK, garis ke tabel induk",
+          "note": ""
+        },
+        {
+          "name": "action",
+          "type": "varchar",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "entity_type",
+          "type": "varchar",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "entity_id",
+          "type": "bigint",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "metadata",
+          "type": "json",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Baris biasa",
+          "note": "tanpa data sensitif"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Baris biasa",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "name": "promos",
+      "label": "PROMOS",
+      "desc": "Master promo: diskon persentase atau nominal dengan masa berlaku dan prioritas.",
+      "note": "",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "key": "PK",
+          "nul": "tidak",
+          "symbol": "Nama tebal dan bergaris bawah",
+          "note": ""
+        },
+        {
+          "name": "code",
+          "type": "varchar",
+          "key": "U",
+          "nul": "tidak",
+          "symbol": "Badge U, nilai unik",
+          "note": ""
+        },
+        {
+          "name": "name",
+          "type": "varchar",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "discount_percent",
+          "type": "decimal(8,2)",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Baris biasa",
+          "note": "legacy"
+        },
+        {
+          "name": "discount_amount",
+          "type": "decimal(10,2)",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Baris biasa",
+          "note": "legacy"
+        },
+        {
+          "name": "start_date",
+          "type": "date",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Baris biasa",
+          "note": "legacy"
+        },
+        {
+          "name": "end_date",
+          "type": "date",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Baris biasa",
+          "note": "legacy"
+        },
+        {
+          "name": "status",
+          "type": "varchar",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Baris biasa",
+          "note": "legacy"
+        },
+        {
+          "name": "discount_type",
+          "type": "varchar",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Baris biasa",
+          "note": "percent/fixed"
+        },
+        {
+          "name": "discount_value",
+          "type": "decimal(8,2)",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "start_at",
+          "type": "date",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "end_at",
+          "type": "date",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "priority",
+          "type": "int",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "applies_to",
+          "type": "varchar",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Baris biasa",
+          "note": "all/ticket/vehicle"
+        },
+        {
+          "name": "min_purchase",
+          "type": "decimal(10,2)",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "max_discount",
+          "type": "decimal(10,2)",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "deleted_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Baris biasa",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "name": "facilities",
+      "label": "FACILITIES",
+      "desc": "Katalog fasilitas yang dapat melekat pada tiket (contoh: minuman gratis).",
+      "note": "",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "key": "PK",
+          "nul": "tidak",
+          "symbol": "Nama tebal dan bergaris bawah",
+          "note": ""
+        },
+        {
+          "name": "code",
+          "type": "varchar(32)",
+          "key": "U",
+          "nul": "tidak",
+          "symbol": "Badge U, nilai unik",
+          "note": ""
+        },
+        {
+          "name": "name",
+          "type": "varchar",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "is_auto_granted",
+          "type": "boolean",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Baris biasa",
+          "note": "diberikan otomatis setelah lunas"
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Baris biasa",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "name": "ticket_facility_entitlements",
+      "label": "TICKET_FACILITY_ENTITLEMENTS",
+      "desc": "Hak fasilitas per tiket; unik per pasangan tiket dan fasilitas.",
+      "note": "",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "key": "PK",
+          "nul": "tidak",
+          "symbol": "Nama tebal dan bergaris bawah",
+          "note": ""
+        },
+        {
+          "name": "ticket_id",
+          "type": "bigint",
+          "key": "FK",
+          "nul": "tidak",
+          "symbol": "Badge FK, garis ke tabel induk",
+          "note": ""
+        },
+        {
+          "name": "facility_id",
+          "type": "bigint",
+          "key": "FK",
+          "nul": "tidak",
+          "symbol": "Badge FK, garis ke tabel induk",
+          "note": ""
+        },
+        {
+          "name": "status",
+          "type": "varchar(32)",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Baris biasa",
+          "note": "granted/redeemed/void"
+        },
+        {
+          "name": "granted_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "redeemed_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "redeemed_by_user_id",
+          "type": "bigint",
+          "key": "FK",
+          "nul": "ya",
+          "symbol": "Badge FK, garis ke tabel induk",
+          "note": ""
+        },
+        {
+          "name": "voided_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "voided_by_user_id",
+          "type": "bigint",
+          "key": "FK",
+          "nul": "ya",
+          "symbol": "Badge FK, garis ke tabel induk",
+          "note": ""
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Baris biasa",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "name": "crowd_settings",
+      "label": "CROWD_SETTINGS",
+      "desc": "Pengaturan ambang kepadatan pengunjung untuk indikator ramai/sepi.",
+      "note": "",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "key": "PK",
+          "nul": "tidak",
+          "symbol": "Nama tebal dan bergaris bawah",
+          "note": ""
+        },
+        {
+          "name": "kapasitas_harian",
+          "type": "int",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "batas_sepi",
+          "type": "int",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Baris biasa",
+          "note": "persen"
+        },
+        {
+          "name": "batas_ramai",
+          "type": "int",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Baris biasa",
+          "note": "persen"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Baris biasa",
+          "note": ""
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Baris biasa",
+          "note": ""
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "no": 1,
+      "name": "membuat",
+      "from": "users",
+      "to": "transactions",
+      "card": "1:N",
+      "fk": "transactions.user_id",
+      "line": "penuh",
+      "note": "Pemilik booking online"
+    },
+    {
+      "no": 2,
+      "name": "mencatat",
+      "from": "users",
+      "to": "transactions",
+      "card": "1:N",
+      "fk": "transactions.cashier_user_id",
+      "line": "penuh",
+      "note": "Kasir pencatat transaksi"
+    },
+    {
+      "no": 3,
+      "name": "menukarkan",
+      "from": "users",
+      "to": "transactions",
+      "card": "1:N",
+      "fk": "transactions.redeemed_by_user_id",
+      "line": "penuh",
+      "note": "Petugas penukaran tiket"
+    },
+    {
+      "no": 4,
+      "name": "menerima",
+      "from": "users",
+      "to": "payments",
+      "card": "1:N",
+      "fk": "payments.received_by_user_id",
+      "line": "penuh",
+      "note": "Penerima pembayaran tunai"
+    },
+    {
+      "no": 5,
+      "name": "memvalidasi",
+      "from": "users",
+      "to": "transaction_checkins",
+      "card": "1:N",
+      "fk": "transaction_checkins.validated_by",
+      "line": "penuh",
+      "note": "Petugas validasi gerbang"
+    },
+    {
+      "no": 6,
+      "name": "melakukan",
+      "from": "users",
+      "to": "audit_logs",
+      "card": "1:N",
+      "fk": "audit_logs.user_id",
+      "line": "penuh",
+      "note": "Pelaku aktivitas"
+    },
+    {
+      "no": 7,
+      "name": "mengklaim",
+      "from": "users",
+      "to": "ticket_facility_entitlements",
+      "card": "1:N",
+      "fk": "ticket_facility_entitlements.redeemed_by_user_id",
+      "line": "penuh",
+      "note": "Petugas klaim fasilitas"
+    },
+    {
+      "no": 8,
+      "name": "memuat",
+      "from": "transactions",
+      "to": "visitors",
+      "card": "1:N",
+      "fk": "visitors.transaction_id",
+      "line": "penuh",
+      "note": "Isi rombongan transaksi"
+    },
+    {
+      "no": 9,
+      "name": "menerbitkan",
+      "from": "transactions",
+      "to": "tickets",
+      "card": "1:N",
+      "fk": "tickets.transaction_id",
+      "line": "penuh",
+      "note": "Tiket yang diterbitkan"
+    },
+    {
+      "no": 10,
+      "name": "dibayar melalui",
+      "from": "transactions",
+      "to": "payments",
+      "card": "1:1",
+      "fk": "payments.transaction_id (unik)",
+      "line": "penuh",
+      "note": "Satu pembayaran per transaksi"
+    },
+    {
+      "no": 11,
+      "name": "melakukan check-in",
+      "from": "transactions",
+      "to": "transaction_checkins",
+      "card": "1:1",
+      "fk": "transaction_checkins.transaction_id (unik)",
+      "line": "penuh",
+      "note": "Satu check-in per transaksi"
+    },
+    {
+      "no": 12,
+      "name": "memiliki",
+      "from": "transactions",
+      "to": "transaction_vehicles",
+      "card": "1:N",
+      "fk": "transaction_vehicles.transaction_id",
+      "line": "penuh",
+      "note": "Rincian kendaraan"
+    },
+    {
+      "no": 13,
+      "name": "mendapat",
+      "from": "visitors",
+      "to": "tickets",
+      "card": "1:1",
+      "fk": "tickets.visitor_id (unik)",
+      "line": "penuh",
+      "note": "Satu tiket per wisatawan"
+    },
+    {
+      "no": 14,
+      "name": "digunakan pada",
+      "from": "vehicle_types",
+      "to": "transaction_vehicles",
+      "card": "1:N",
+      "fk": "transaction_vehicles.vehicle_type_id",
+      "line": "penuh",
+      "note": "Jenis kendaraan"
+    },
+    {
+      "no": 15,
+      "name": "memperoleh",
+      "from": "tickets",
+      "to": "ticket_facility_entitlements",
+      "card": "1:N",
+      "fk": "ticket_facility_entitlements.ticket_id",
+      "line": "penuh",
+      "note": "Hak fasilitas tiket"
+    },
+    {
+      "no": 16,
+      "name": "diberikan pada",
+      "from": "facilities",
+      "to": "ticket_facility_entitlements",
+      "card": "1:N",
+      "fk": "ticket_facility_entitlements.facility_id",
+      "line": "penuh",
+      "note": "Fasilitas yang diberikan"
+    },
+    {
+      "no": 17,
+      "name": "memberi diskon",
+      "from": "promos",
+      "to": "transactions",
+      "card": "1:N",
+      "fk": "transactions.promo_id (FK logis)",
+      "line": "putus-putus",
+      "note": "FK logis, tanpa constraint"
+    }
+  ],
+  "summary": {
+    "tables": 14,
+    "columns": 144,
+    "pk": 14,
+    "fk": 17,
+    "logical": 1,
+    "unique": 12,
+    "oneToMany": 14,
+    "oneToOne": 3
+  }
+}

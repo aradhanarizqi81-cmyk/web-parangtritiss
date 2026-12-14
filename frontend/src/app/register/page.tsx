@@ -1,20 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { apiRequest } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/errors";
 import type { User, ValidationErrors } from "@/lib/api/types";
-import AuthShell from "@/components/layout/auth-shell";
-
-/* Sama dengan halaman home: video HD dan poster Unsplash */
-const AUTH_VIDEO_SRC = "/videos/From Klickpin.com- 12 Classy.mp4";
-const AUTH_POSTER =
-  "https://images.unsplash.com/photo-1505228395891-9a51e7e86bf6?auto=format&fit=crop&w=2400&q=85";
+import AuthLayout from "@/components/layout/auth-layout";
+import AuthTagline from "@/components/auth/auth-tagline";
+import { AuthField, AuthPasswordField } from "@/components/auth/auth-field";
 
 export default function RegisterPage() {
-  const router = useRouter();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -44,8 +39,9 @@ export default function RegisterPage() {
     try {
       await apiRequest<{ data: User }>("/api/auth/register", payload);
 
-      router.replace("/profile");
-      router.refresh();
+      // Sama seperti login: layout root tidak di-refetch pada navigasi klien,
+      // jadi muat ulang penuh diperlukan agar header memakai sesi baru.
+      window.location.replace("/profile");
     } catch (error) {
       if (error instanceof ApiError) {
         setErrors(error.errors ?? {});
@@ -59,30 +55,22 @@ export default function RegisterPage() {
   }
 
   return (
-    <AuthShell
-      videoSrc={AUTH_VIDEO_SRC}
-      poster="/images/auth-poster.jpg"
-      overlayClass="from-teal-950/50 via-teal-900/30 to-teal-800/15"
-      showEditorial={false}
-      staffMode={false}
-      brandLabel="Daftar wisatawan"
+    <AuthLayout
+      title="Buat akun wisatawan"
+      description="Daftarkan akun untuk memulai pendaftaran kunjungan dan mengelola informasi perjalananmu."
+      tagline={
+        <AuthTagline eyebrow="Bantul, Yogyakarta">
+          Temukan
+          <br />
+          ketenangan di <span className="font-semibold">tepi selatan.</span>
+        </AuthTagline>
+      }
     >
-      <p className="mt-7 text-xs font-semibold uppercase tracking-[0.22em] text-white/70">
-        Mulai perjalananmu
-      </p>
-      <h1 className="mt-2 font-raleway text-4xl tracking-[-0.035em] text-white sm:text-[2.75rem]">
-        Buat akun wisatawan
-      </h1>
-      <p className="mt-3 max-w-md text-sm leading-6 text-white/80">
-        Daftarkan akun untuk memulai pendaftaran kunjungan dan mengelola
-        informasi perjalananmu.
-      </p>
-
       {formError ? (
         <div
           role="alert"
           aria-live="polite"
-          className="mt-6 flex gap-3 rounded-xl border border-teal-200/30 bg-red-500/20 px-4 py-3 text-sm leading-6 text-red-100"
+          className="mb-5 flex gap-3 rounded-[var(--auth-radius)] border border-[var(--auth-error)] bg-[var(--auth-error-bg)] px-3.5 py-3 text-sm leading-6 text-[var(--auth-error)]"
         >
           <span aria-hidden="true" className="font-semibold">
             !
@@ -91,174 +79,81 @@ export default function RegisterPage() {
         </div>
       ) : null}
 
-      <form
-        onSubmit={onSubmit}
-        className="mt-7 space-y-4"
-        noValidate
-      >
-        <div>
-          <label
-            htmlFor="name"
-            className="mb-2 block text-sm font-medium text-white/90"
-          >
-            Nama lengkap
-          </label>
-          <input
-            id="name"
-            name="name"
-            type="text"
-            autoComplete="name"
-            required
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            aria-invalid={errors.name ? true : undefined}
-            aria-describedby={errors.name ? "name-error" : undefined}
-            className="min-h-12 w-full rounded-xl border border-white/30 bg-white/10 px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/50 focus:border-teal-400 focus:ring-teal-400/25 disabled:cursor-not-allowed disabled:opacity-60"
-            placeholder="Nama sesuai identitas"
-          />
-          {errors.name?.[0] ? (
-            <p id="name-error" className="mt-2 text-sm text-red-400">
-              {errors.name[0]}
-            </p>
-          ) : null}
-        </div>
+      <form onSubmit={onSubmit} className="space-y-4" noValidate>
+        <AuthField
+          id="name"
+          name="name"
+          type="text"
+          label="Nama lengkap"
+          autoComplete="name"
+          required
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          error={errors.name?.[0]}
+          placeholder="Nama sesuai identitas"
+        />
 
-        <div>
-          <label
-            htmlFor="email"
-            className="mb-2 block text-sm font-medium text-white/90"
-          >
-            Alamat email
-          </label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            required
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            aria-invalid={errors.email ? true : undefined}
-            aria-describedby={errors.email ? "email-error" : undefined}
-            className="min-h-12 w-full rounded-xl border border-white/30 bg-white/10 px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/50 focus:border-teal-400 focus:ring-teal-400/25 disabled:cursor-not-allowed disabled:opacity-60"
-            placeholder="nama@email.com"
-          />
-          {errors.email?.[0] ? (
-            <p id="email-error" className="mt-2 text-sm text-red-400">
-              {errors.email[0]}
-            </p>
-          ) : null}
-        </div>
+        <AuthField
+          id="email"
+          name="email"
+          type="email"
+          label="Alamat email"
+          autoComplete="email"
+          required
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          error={errors.email?.[0]}
+          placeholder="nama@email.com"
+        />
 
-        <div>
-          <label
-            htmlFor="phone"
-            className="mb-2 flex items-center gap-2 text-sm font-medium text-white/90"
-          >
-            Nomor telepon
-            <span className="text-xs font-normal text-white/50">
-              (opsional)
-            </span>
-          </label>
-          <input
-            id="phone"
-            name="phone"
-            type="tel"
-            autoComplete="tel"
-            value={phone}
-            onChange={(event) => setPhone(event.target.value)}
-            aria-invalid={errors.phone ? true : undefined}
-            aria-describedby={errors.phone ? "phone-error" : undefined}
-            className="min-h-12 w-full rounded-xl border border-white/30 bg-white/10 px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/50 focus:border-teal-400 focus:ring-teal-400/25 disabled:cursor-not-allowed disabled:opacity-60"
-            placeholder="Contoh: 08xxxxxxxxxx"
-          />
-          {errors.phone?.[0] ? (
-            <p id="phone-error" className="mt-2 text-sm text-red-400">
-              {errors.phone[0]}
-            </p>
-          ) : null}
-        </div>
+        <AuthField
+          id="phone"
+          name="phone"
+          type="tel"
+          label="Nomor telepon"
+          labelSuffix="(opsional)"
+          autoComplete="tel"
+          value={phone}
+          onChange={(event) => setPhone(event.target.value)}
+          error={errors.phone?.[0]}
+          placeholder="Contoh: 08xxxxxxxxxx"
+        />
 
-        <div>
-          <label
-            htmlFor="password"
-            className="mb-2 block text-sm font-medium text-white/90"
-          >
-            Password
-          </label>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete="new-password"
-            required
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            aria-invalid={errors.password ? true : undefined}
-            aria-describedby={
-              errors.password ? "password-error" : undefined
-            }
-            className="min-h-12 w-full rounded-xl border border-white/30 bg-white/10 px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/50 focus:border-teal-400 focus:ring-teal-400/25 disabled:cursor-not-allowed disabled:opacity-60"
-            placeholder="Minimal 8 karakter"
-          />
-          <p className="mt-2 text-xs leading-5 text-white/50">
-            Gunakan password yang kuat dan tidak mudah ditebak.
-          </p>
-          {errors.password?.[0] ? (
-            <p id="password-error" className="mt-2 text-sm text-red-400">
-              {errors.password[0]}
-            </p>
-          ) : null}
-        </div>
+        <AuthPasswordField
+          id="password"
+          name="password"
+          label="Password"
+          autoComplete="new-password"
+          required
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          error={errors.password?.[0]}
+          hint="Gunakan password yang kuat dan tidak mudah ditebak."
+          placeholder="Minimal 8 karakter"
+        />
 
-        <div>
-          <label
-            htmlFor="password_confirmation"
-            className="mb-2 block text-sm font-medium text-white/90"
-          >
-            Konfirmasi password
-          </label>
-          <input
-            id="password_confirmation"
-            name="password_confirmation"
-            type="password"
-            autoComplete="new-password"
-            required
-            value={passwordConfirmation}
-            onChange={(event) =>
-              setPasswordConfirmation(event.target.value)
-            }
-            aria-invalid={
-              errors.password_confirmation ? true : undefined
-            }
-            aria-describedby={
-              errors.password_confirmation
-                ? "password_confirmation-error"
-                : undefined
-            }
-            className="min-h-12 w-full rounded-xl border border-white/30 bg-white/10 px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/50 focus:border-teal-400 focus:ring-teal-400/25 disabled:cursor-not-allowed disabled:opacity-60"
-            placeholder="Masukkan ulang password"
-          />
-          {errors.password_confirmation?.[0] ? (
-            <p
-              id="password_confirmation-error"
-              className="mt-2 text-sm text-red-400"
-            >
-              {errors.password_confirmation[0]}
-            </p>
-          ) : null}
-        </div>
+        <AuthPasswordField
+          id="password_confirmation"
+          name="password_confirmation"
+          label="Konfirmasi password"
+          autoComplete="new-password"
+          required
+          value={passwordConfirmation}
+          onChange={(event) => setPasswordConfirmation(event.target.value)}
+          error={errors.password_confirmation?.[0]}
+          placeholder="Masukkan ulang password"
+        />
 
         <button
           type="submit"
           disabled={pending}
-          className="mt-2 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-teal-800 px-5 py-3 text-sm font-semibold text-white shadow-sm transition duration-200 hover:bg-teal-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-400/25 disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--auth-radius)] bg-[var(--auth-primary)] px-5 text-sm font-semibold text-[var(--auth-on-primary)] transition-colors hover:bg-[var(--auth-primary-hover)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/25 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {pending ? (
             <>
               <span
                 aria-hidden="true"
-                className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white"
+                className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white"
               />
               Memproses...
             </>
@@ -271,25 +166,20 @@ export default function RegisterPage() {
         </button>
       </form>
 
-      <div className="my-6 flex items-center gap-4">
-        <span className="h-px flex-1 bg-white/20" />
-        <span className="text-[10px] uppercase tracking-[0.16em] text-white/60">
-          Sudah punya akun?
-        </span>
-        <span className="h-px flex-1 bg-white/20" />
-      </div>
-
-      <Link
-        href="/login"
-        className="flex min-h-12 w-full items-center justify-center rounded-xl border border-white/30 px-5 py-3 text-sm font-semibold text-white transition hover:border-teal-400 hover:bg-teal-500/20 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-400/15"
-      >
-        Masuk ke akun
-      </Link>
-
-      <p className="mt-6 text-center text-xs leading-5 text-white/60">
-        Dengan membuat akun, kamu dapat mengakses layanan pendaftaran
-        kunjungan wisatawan.
+      <p className="mt-6 text-sm text-[var(--auth-muted)]">
+        Sudah punya akun?{" "}
+        <Link
+          href="/login"
+          className="font-semibold text-[var(--auth-link)] underline-offset-4 hover:underline"
+        >
+          Masuk
+        </Link>
       </p>
-    </AuthShell>
+
+      <p className="mt-4 border-t border-[var(--auth-input-border)] pt-4 text-xs leading-5 text-[var(--auth-muted)]">
+        Dengan membuat akun, kamu dapat mengakses layanan pendaftaran kunjungan
+        wisatawan.
+      </p>
+    </AuthLayout>
   );
 }

@@ -1,6 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
 import { PlacesCoverflow, type Place } from "@/components/places-coverflow";
+import {
+  PromoSection,
+  PromoSectionSkeleton,
+} from "@/components/promo-section";
 import ScrollToTop from "@/components/scroll-to-top";
 
 /*
@@ -159,12 +164,17 @@ export default function HomePage() {
             di Parangtritis
           </h1>
 
-          <Link
-            href="#discover"
-            className="mt-8 inline-flex items-center justify-center rounded-none bg-teal-900 px-[22px] py-[10px] text-[13px] font-medium text-white transition-colors hover:bg-teal-700"
-          >
-            Jelajahi
-          </Link>
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <Link
+              href="#discover"
+              className="inline-flex items-center justify-center rounded-none bg-teal-900 px-[22px] py-[10px] text-[13px] font-medium text-white transition-colors hover:bg-teal-700"
+            >
+              Jelajahi
+            </Link>
+            <Suspense fallback={<PromoSectionSkeleton />}>
+              <PromoSection />
+            </Suspense>
+          </div>
         </div>
 
         <div className="mx-auto mt-14 flex w-full max-w-[1280px] items-end justify-between gap-6">

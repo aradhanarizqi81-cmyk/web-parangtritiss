@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import type { ReactNode } from "react";
 import LogoutButton from "@/components/logout-button";
 import { buttonClasses } from "@/components/ui/button";
 import { getCurrentUser } from "@/lib/auth/guard";
 import { roleLabel, staffDestination } from "@/lib/auth/roles";
 import StaffLoginForm from "./staff-login-form";
-import AuthShell from "@/components/layout/auth-shell";
+import AuthLayout from "@/components/layout/auth-layout";
+import AuthTagline from "@/components/auth/auth-tagline";
 
 // Halaman ini membaca cookie sesi lalu memvalidasinya ke Laravel, jadi tidak
 // boleh dirender saat build (pola yang sama dengan /profile).
@@ -34,57 +34,49 @@ export default async function StaffLoginPage() {
   // portal operasional; tampilkan penolakan yang jelas beserta jalan keluar.
   if (user) {
     return (
-      <AuthShell
-        videoSrc="/videos/From Kickpin.com-1.mp4"
-        poster="/images/auth-poster.jpg"
-        overlayClass="from-ocean-950/85 via-ocean-900/75 to-ocean-800/60"
-        showEditorial={false}
-        staffMode={true}
-        brandLabel="Akses pegawai"
-      >
-        <div data-testid="staff-portal-denied">
-          <p className="mt-8 text-[10px] font-semibold uppercase tracking-[0.24em] text-amber-200">
-            Akses ditolak
-          </p>
-          <h1 className="mt-3 text-2xl font-semibold leading-tight text-white">
-            Portal khusus pegawai
-          </h1>
-          <p className="mt-4 text-sm leading-6 text-white/80">
-            Akun{" "}
-            <span className="font-medium text-white">{user.email}</span>{" "}
-            terdaftar sebagai {roleLabel(user.role)}. Portal operasional hanya
-            untuk administrator, petugas loket, dan petugas gerbang.
-          </p>
+      <div data-testid="staff-portal-denied">
+        <AuthLayout
+          title="Portal khusus pegawai"
+          description="Portal operasional hanya untuk administrator, petugas loket, dan petugas gerbang."
+        >
+          <div className="space-y-4">
+            <p className="inline-flex rounded-full border border-[var(--auth-error)] bg-[var(--auth-error-bg)] px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--auth-error)]">
+              Akses ditolak
+            </p>
+            <p className="text-sm leading-6 text-[var(--auth-text)]">
+              Akun{" "}
+              <span className="font-semibold text-[var(--auth-title)]">
+                {user.email}
+              </span>{" "}
+              terdaftar sebagai {roleLabel(user.role)}. Portal operasional hanya
+              untuk administrator, petugas loket, dan petugas gerbang.
+            </p>
 
-          <div className="mt-7 flex flex-wrap items-center gap-3">
-            <Link href="/profile" className={buttonClasses({ size: "md" })}>
-              Buka area wisatawan
-            </Link>
-            <LogoutButton />
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <Link href="/profile" className={buttonClasses({ size: "md" })}>
+                Buka area wisatawan
+              </Link>
+              <LogoutButton />
+            </div>
           </div>
-        </div>
-      </AuthShell>
+        </AuthLayout>
+      </div>
     );
   }
 
   return (
-    <AuthShell
-      videoSrc="/videos/video4.mp4"
-      poster="/images/auth-poster.jpg"
-      overlayClass="from-ocean-950/80 via-ocean-900/70 to-ocean-800/50"
-      showEditorial={false}
-      staffMode={true}
-      brandLabel="Akses pegawai"
+    <AuthLayout
+      title="Masuk petugas"
+      description="Gunakan email dan password akun dinas Anda untuk melanjutkan ke portal operasional."
+      tagline={
+        <AuthTagline eyebrow="Akses pegawai">
+          Kelola layanan
+          <br />
+          pantai <span className="font-semibold">dalam satu portal.</span>
+        </AuthTagline>
+      }
     >
-      <h1 className="mt-4 text-xl font-semibold leading-tight text-white sm:text-2xl text-center">
-        Masuk petugas
-      </h1>
-      <p className="mt-2 text-sm leading-6 text-white/80 text-center">
-        Gunakan email dan password akun dinas Anda untuk melanjutkan ke area
-        kerja.
-      </p>
-
       <StaffLoginForm />
-    </AuthShell>
+    </AuthLayout>
   );
 }

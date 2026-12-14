@@ -1,0 +1,21 @@
+<svg width="1200" height="680" viewBox="0 0 1200 680" xmlns="http://www.w3.org/2000/svg">
+  <style>.term { fill: #f8fafc; stroke: #1f2937; stroke-width: 1.3; rx: 3; }.proc { fill: #e2e8f0; stroke: #1f2937; stroke-width: 1.3; rx: 3; }.dec { fill: #f1f5f9; stroke: #1f2937; stroke-width: 1.3; rx: 3; }.line { stroke: #6b7280; stroke-width: 1.2; marker-end: url(#arrow); }.text { font-size: 11; fill: #1f2937; font-family: Arial; text-anchor: middle; }</style>
+  <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="10" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#6b7280" /></marker></defs>
+  <g transform="translate(50, 50)">
+    <rect x="460" y="22" width="280" height="40" class="term"/><text x="560" y="46" class="text">Mulai</text>
+    <rect x="460" y="82" width="280" height="50" class="proc"/><text x="560" y="112" class="text">Isi tanggal, jumlah wisatawan, nama dan NIK</text>
+    <rect x="460" y="148" width="280" height="50" class="proc"/><text x="560" y="178" class="text">Pilih kendaraan dan promo (opsional)</text>
+    <rect x="460" y="214" width="280" height="50" class="proc"/><text x="560" y="244" class="text">Hitung total; simpan transaksi (status = pending)</text>
+    <rect x="460" y="280" width="280" height="50" class="proc"/><text x="560" y="310" class="text">Lakukan pembayaran simulasi</text>
+    <polygon points="530,350 620,350 575,394 525,394" class="dec"/><text x="575" y="374" class="text">Pembayaran sukses?</text>
+    <rect x="460" y="432" width="280" height="50" class="proc"/><text x="560" y="462" class="text">Status = paid; terbit tiket + hak fasilitas</text>
+    <rect x="460" y="498" width="280" height="50" class="proc"/><text x="560" y="528" class="text">Tampilkan tiket, barcode, dan token penukaran</text>
+    <rect x="460" y="574" width="280" height="40" class="term"/><text x="560" y="598" class="text">Selesai</text>
+    <rect x="60" y="432" width="300" height="50" class="proc"/><text x="150" y="462" class="text">Transaksi dibatalkan (status = cancelled)</text>
+    <rect x="60" y="526" width="300" height="40" class="term"/><text x="150" y="550" class="text">Selesai</text>
+    <polygon points="970,210 1270,210 1270,272 970,272" class="data"/><text x="1120" y="241" class="text">Tabel tariffs, vehicle_types, dan promos</text>
+    <line x1="740" y1="62" x2="740" y2="122" class="line"/><line x1="740" y1="182" x2="740" y2="242" class="line"/><line x1="740" y1="300" x2="740" y2="360" class="line"/><line x1="740" y1="438" x2="740" y2="498" class="line"/><line x1="740" y1="518" x2="740" y2="574" class="line"/>
+    <line x1="530" y1="394" x2="530" y2="432" class="line"/><line x1="840" y1="462" x2="840" y2="498" class="line"/>
+    <text x="625" y="355" class="text">ya</text><text x="895" y="447" class="text">tidak</text><line x1="530" y1="394" x2="895" y1="394" class="line"/>
+    <line x1="740" y1="252" x2="740" y2="212" class="line"/><line x1="740" y1="132" x2="740" y2="72" class="line"/><line x1="560" y1="82" x2="560" y2="148" class="line"/><line x1="560" y1="148" x2="560" y2="214" class="line"/><line x1="560" y1="214" x2="560" y2="280" class="line"/><line x1="560" y1="280" x2="560" y2="310" class="line"/><line x1="560" y1="310" x2="560" y2="350" class="line"/><line x1="1140" y1="252" x2="1140" y2="132" class="line"/><line x1="530" y1="394" x2="430" y1="394" class="line"/><line x1="895" y1="394" x2="895" y2="432" class="line"/><line x1="430" y1="432" x2="430" y2="462" class="line"/>
+  </g></svg>

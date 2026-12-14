@@ -20,9 +20,31 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  // Akses dev dari perangkat lain di LAN. Wildcard karena IP DHCP sering
-  // berubah; tanpa ini Next memblokir aset dev dan halaman tidak ter-hidrasi.
-  allowedDevOrigins: ["192.168.1.*"],
+  // Akses dev dari perangkat lain di LAN. Mencakup seluruh rentang private
+  // RFC1918 karena IP DHCP/Wi-Fi bisa berpindah subnet; tanpa ini Next
+  // memblokir /_next/* (HMR/hydration) dan UI interaktif tampak tidak merespons.
+  allowedDevOrigins: [
+    "localhost",
+    "127.0.0.1",
+    "192.168.*.*",
+    "10.*.*.*",
+    "172.16.*.*",
+    "172.17.*.*",
+    "172.18.*.*",
+    "172.19.*.*",
+    "172.20.*.*",
+    "172.21.*.*",
+    "172.22.*.*",
+    "172.23.*.*",
+    "172.24.*.*",
+    "172.25.*.*",
+    "172.26.*.*",
+    "172.27.*.*",
+    "172.28.*.*",
+    "172.29.*.*",
+    "172.30.*.*",
+    "172.31.*.*",
+  ],
   turbopack: {
     root: process.cwd(),
     rules: {

@@ -25,3 +25,5 @@ Thumbs.db
 
 # Local development TLS certificates
 /certs/
+.vercel
+.env*

@@ -5,10 +5,10 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import LogoutButton from "@/components/logout-button";
+import { isChromelessPath } from "@/lib/layout/paths";
 
 type NavLink = { href: string; label: string };
 type NavAction = { href: string; label: string };
-type Tone = "transparent" | "solid";
 
 const DRAWER_ID = "site-header-drawer";
 const PROFILE_MENU_ID = "site-header-profile-menu";
@@ -18,17 +18,14 @@ export default function SiteHeaderNav({
   accountLinks,
   actions,
   user,
-  tone = "solid",
-  activePath = "/",
 }: {
   links: NavLink[];
   accountLinks: NavLink[];
   actions: NavAction[];
   user: { name: string; role: string } | null;
-  tone?: Tone;
-  activePath: string;
 }) {
   const pathname = usePathname();
+  const isHome = pathname === "/" || pathname === "";
   const [menuOpen, setMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -37,29 +34,50 @@ export default function SiteHeaderNav({
   const profileButtonRef = useRef<HTMLButtonElement>(null);
   const navbarRef = useRef<HTMLElement>(null);
 
-  // Tandai navbar yang sudah digulir agar latarnya lebih pekat.
-  useEffect(() => {
-    const navbar = navbarRef.current;
-    if (!navbar) return;
+  // Tandai navbar yang sudah digulir agar latarnya lebih pekat. State dikaitkan
+  // ke pathname supaya status halaman sebelumnya tidak terbawa saat navigasi,
+  // dan memakai histeresis agar latar tidak berkedip di sekitar ambang.
+  const [scrollState, setScrollState] = useState({
+    path: pathname,
+    scrolled: false,
+  });
+  const scrolled = scrollState.path === pathname && scrollState.scrolled;
 
-    const updateScrolled = () => {
-      navbar.setAttribute("data-scrolled", String(window.scrollY > 24));
+  useEffect(() => {
+    const update = () => {
+      const y = window.scrollY;
+      setScrollState((current) => {
+        const active = current.path === pathname ? current.scrolled : false;
+        const next =
+          !active && y > 48 ? true : active && y < 8 ? false : active;
+
+        if (current.path === pathname && current.scrolled === next) {
+          return current;
+        }
+
+        return { path: pathname, scrolled: next };
+      });
     };
-    updateScrolled();
+
+    // Ukur setelah frame pertama agar reset scroll dari navigasi selesai dulu.
+    const frame = window.requestAnimationFrame(update);
 
     let ticking = false;
     const onScroll = () => {
       if (ticking) return;
       ticking = true;
       window.requestAnimationFrame(() => {
-        updateScrolled();
+        update();
         ticking = false;
       });
     };
 
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [pathname]);
 
   // Menu tidak boleh tetap terbuka setelah pindah halaman. Reset saat render
   // ketika pathname berubah, bukan lewat efek yang memicu render tambahan.
@@ -142,16 +160,20 @@ export default function SiteHeaderNav({
   }
 
   function isLinkActive(href: string) {
-    if (href === "/") return activePath === "/" || activePath === "";
-    return activePath.startsWith(href);
+    if (href === "/") return pathname === "/";
+    return pathname.startsWith(href);
   }
+
+  // Halaman auth dan portal memakai chrome sendiri.
+  if (isChromelessPath(pathname)) return null;
 
   return (
     <header className="site-nav-wrap">
       <nav
         ref={navbarRef}
         className="site-nav"
-        data-variant={tone}
+        data-variant={isHome ? "transparent" : "solid"}
+        data-scrolled={scrolled}
         aria-label="Navigasi utama"
       >
         <Link

@@ -1,0 +1,160 @@
+<!-- 01 COVER -->
+<section class="slide cover">
+  <div class="photo"></div><div class="shade"></div>
+  <div class="inner">
+    <div class="badge"><span class="pulse"></span> Prototype · Program RPL</div>
+    <h1>Sistem Tiket &amp; Kunjungan<br><span>Pantai Parangtritis</span></h1>
+    <p class="lead">Pengelolaan tiket, pembayaran, check-in gerbang, fasilitas, dan laporan kunjungan dalam satu sistem terintegrasi.</p>
+    <div class="chips">
+      <span>Laravel 13</span><span>MySQL 8</span><span>Next.js 16</span>
+      <span>Tailwind CSS 4</span><span>REST API · Sanctum</span>
+    </div>
+  </div>
+  <div class="meta">
+    <div><b>Model</b>Prototype</div>
+    <div><b>Peran</b>4 pengguna</div>
+    <div><b>Jalur</b>Online · Loket · Gerbang</div>
+  </div>
+  <div class="side">Rekayasa Perangkat Lunak · Tugas Akhir</div>
+  <svg class="wave" viewBox="0 0 1280 110" preserveAspectRatio="none">
+    <path d="M0,74 C210,18 410,112 640,64 C870,16 1080,96 1280,46 L1280,110 L0,110 Z" fill="rgba(95,208,199,.10)"/>
+    <path d="M0,92 C250,52 470,118 720,82 C940,50 1100,104 1280,78 L1280,110 L0,110 Z" fill="rgba(242,180,92,.06)"/>
+  </svg>
+</section>
+
+<!-- 02 LATAR BELAKANG -->
+<section class="slide">
+  <div class="head">
+    <div class="kicker">01 · Latar Belakang</div>
+    <h1>Wisata ramai, pengelolaan tiket masih <span class="accent">manual</span>.</h1>
+    <p class="sub">Parangtritis adalah destinasi unggulan DIY. Volume kunjungan yang tinggi dan fluktuatif menuntut pencatatan yang cepat, akurat, dan terpusat.</p>
+  </div>
+  <div class="body">
+    <div class="grid2" style="gap:14px">
+      <div class="card">
+        <div class="tag">Kondisi lapangan</div>
+        <h3>Volume kunjungan tinggi &amp; fluktuatif</h3>
+        <p>Lonjakan terjadi pada musim libur dan akhir pekan. Antrean loket serta pencatatan manual memperlambat pelayanan.</p>
+      </div>
+      <div class="card gold">
+        <div class="tag">Risiko operasional</div>
+        <h3>Human error &amp; tiket ganda</h3>
+        <p>Perhitungan tarif, jumlah wisatawan, dan kendaraan dicatat manual. Validasi tiket di gerbang sulit dipastikan sekali pakai.</p>
+      </div>
+      <div class="card">
+        <div class="tag">Data &amp; laporan</div>
+        <h3>Rekap tidak real-time</h3>
+        <p>Data kunjungan, pembayaran, dan identitas tersebar. Pengelola sulit melihat pendapatan dan keramaian secara langsung.</p>
+      </div>
+      <div class="card coral">
+        <div class="tag">Integrasi</div>
+        <h3>Online dan gerbang belum terhubung</h3>
+        <p>Booking online, pembayaran, penerbitan tiket, dan check-in belum berada dalam satu alur yang konsisten.</p>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:16px">
+      <b>Mengapa model prototype?</b> Kebutuhan operasional lapangan dinamis. Prototype memungkinkan demo cepat per peran, umpan balik, lalu revisi pada iterasi berikutnya.
+    </div>
+  </div>
+  <div class="foot"><span>Sistem Tiket &amp; Kunjungan Pantai Parangtritis<span class="dot">·</span>Model Prototype</span><span class="pagenum">02 / 19</span></div>
+</section>
+
+<!-- 03 PERMASALAHAN -->
+<section class="slide">
+  <div class="head">
+    <div class="kicker">02 · Permasalahan</div>
+    <h1>Enam pertanyaan yang harus dijawab <span class="accent">sistem</span>.</h1>
+  </div>
+  <div class="body">
+    <div class="grid2" style="gap:10px 26px">
+      <div class="step"><span class="num">1</span><div class="txt"><b>Perancangan sistem</b>Bagaimana merancang sistem tiket &amp; kunjungan berbasis web dengan model prototype?</div></div>
+      <div class="step"><span class="num">2</span><div class="txt"><b>Perhitungan tarif</b>Bagaimana mengotomatisasi tarif wisatawan dan kendaraan agar konsisten dan tidak dapat dimanipulasi dari klien?</div></div>
+      <div class="step"><span class="num">3</span><div class="txt"><b>Integrasi transaksi</b>Bagaimana menyatukan transaksi loket dan booking online dalam satu alur yang terintegrasi?</div></div>
+      <div class="step"><span class="num">4</span><div class="txt"><b>Validasi gerbang</b>Bagaimana memvalidasi tiket dan check-in agar tidak terjadi duplikasi saat scan bersamaan?</div></div>
+      <div class="step"><span class="num">5</span><div class="txt"><b>Laporan &amp; privasi</b>Bagaimana menyajikan dashboard dan laporan tanpa mengekspos data pribadi seperti NIK?</div></div>
+      <div class="step"><span class="num">6</span><div class="txt"><b>Hak akses</b>Bagaimana membatasi fitur untuk visitor, cashier, gate staff, dan admin secara aman?</div></div>
+    </div>
+    <div class="borderbox" style="margin-top:14px">
+      <h3>Fokus penyelesaian</h3>
+      <p>Backend menjadi sumber kebenaran tunggal untuk harga, status transaksi, tiket, check-in, dan otorisasi. Frontend hanya menampilkan dan meneruskan permintaan.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Sistem Tiket &amp; Kunjungan Pantai Parangtritis<span class="dot">·</span>Model Prototype</span><span class="pagenum">03 / 19</span></div>
+</section>
+
+<!-- 04 TUJUAN -->
+<section class="slide">
+  <div class="head">
+    <div class="kicker">03 · Tujuan &amp; Manfaat</div>
+    <h1>Hasil yang ingin dicapai dari <span class="accent">prototype</span>.</h1>
+  </div>
+  <div class="body">
+    <div class="grid2" style="gap:14px">
+      <div class="card gold">
+        <div class="tag">Tujuan sistem</div>
+        <h3>Membangun alur tiket terintegrasi</h3>
+        <ul class="bullets">
+          <li>Booking online dan transaksi loket dalam satu basis data.</li>
+          <li>Penerbitan tiket otomatis setelah pembayaran lunas.</li>
+          <li>Check-in gerbang berbasis barcode sekali pakai.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="tag">Tujuan teknis</div>
+        <h3>Menjaga konsistensi &amp; keamanan data</h3>
+        <ul class="bullets">
+          <li>Perhitungan tarif dan promo hanya di backend.</li>
+          <li>Snapshot tarif/promo menjaga histori transaksi.</li>
+          <li>Row lock dan unique constraint mencegah duplikasi.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="tag">Manfaat pengelola</div>
+        <h3>Monitoring dan laporan real-time</h3>
+        <ul class="bullets">
+          <li>Dashboard kunjungan, pendapatan, kendaraan, dan identitas.</li>
+          <li>Filter tanggal, sumber transaksi, dan status.</li>
+          <li>Ekspor CSV untuk kebutuhan rekap.</li>
+        </ul>
+      </div>
+      <div class="card coral">
+        <div class="tag">Manfaat wisatawan &amp; petugas</div>
+        <h3>Layanan lebih cepat dan jelas</h3>
+        <ul class="bullets">
+          <li>Wisatawan dapat booking dan mencetak tiket sendiri.</li>
+          <li>Petugas loket dan gerbang mendapat validasi otomatis.</li>
+          <li>Klaim fasilitas tercatat dan tidak dapat diulang.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Sistem Tiket &amp; Kunjungan Pantai Parangtritis<span class="dot">·</span>Model Prototype</span><span class="pagenum">04 / 19</span></div>
+</section>
+
+<!-- 05 BATASAN -->
+<section class="slide">
+  <div class="head">
+    <div class="kicker">04 · Batasan Masalah</div>
+    <h1>Ruang lingkup yang <span class="accent">dibatasi</span> agar fokus.</h1>
+  </div>
+  <div class="body">
+    <div class="split">
+      <div>
+        <div class="step"><span class="num gold">1</span><div class="txt"><b>Prototype akademik</b>Bukan sistem produksi; fokus pada pembuktian alur dan konsep.</div></div>
+        <div class="step"><span class="num gold">2</span><div class="txt"><b>Pembayaran simulasi</b>Booking online memakai simulasi, bukan payment gateway sungguhan.</div></div>
+        <div class="step"><span class="num gold">3</span><div class="txt"><b>Tarif konfigurasi awal</b>Nominal adalah data proyek, bukan klaim tarif resmi terverifikasi.</div></div>
+        <div class="step"><span class="num gold">4</span><div class="txt"><b>Satu lokasi</b>Studi kasus hanya Pantai Parangtritis, tanpa multi-destinasi.</div></div>
+        <div class="step"><span class="num gold">5</span><div class="txt"><b>Fokus fitur</b>Tiket, kunjungan, kendaraan, check-in, fasilitas, promo, dan laporan.</div></div>
+      </div>
+      <div class="card gold" style="display:flex;flex-direction:column;justify-content:center">
+        <div class="tag">Catatan penting</div>
+        <h3 style="font-size:20px;line-height:1.25">Prototype divalidasi lewat demo, bukan uji produksi.</h3>
+        <p style="margin-top:8px">Karena itu, verifikasi MySQL, build frontend, dan E2E tetap perlu dijalankan di environment yang siap sebelum digunakan secara nyata.</p>
+        <div class="chiprow" style="margin-top:14px">
+          <span class="chip">Demo per peran</span><span class="chip">Feedback</span><span class="chip">Revisi</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Sistem Tiket &amp; Kunjungan Pantai Parangtritis<span class="dot">·</span>Model Prototype</span><span class="pagenum">05 / 19</span></div>
+</section>

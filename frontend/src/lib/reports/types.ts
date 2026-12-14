@@ -118,3 +118,15 @@ export const STATUS_LABELS: Record<string, string> = {
   checked_in: "Sudah Check-in",
   cancelled: "Dibatalkan",
 };
+
+export type Promo = {
+  id: number;
+  code: string;
+  name: string;
+  description: string | null;
+  discount_percent: string | null;
+  discount_amount: string | null;
+  start_date: string;
+  end_date: string;
+  status: string;
+};

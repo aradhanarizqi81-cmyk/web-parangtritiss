@@ -73,6 +73,7 @@
 
   /* Token autentikasi split-card (wajib dipakai, jangan hardcode di komponen) */
   --auth-surface: #FFFFFF;
+  --auth-panel: rgb(255 255 255 / 0.92);
   --auth-title: #0F2F3F;
   --auth-text: #3C5560;
   --auth-muted: #6B808A;
@@ -85,6 +86,10 @@
   --auth-link: #14808F;
   --auth-error: #B3261E;
   --auth-error-bg: #FDECEA;
+  /* Radius kontrol form auth; sengaja terpisah dari skala --radius-* global. */
+  --auth-radius: 12px;
+  /* Radius kartu panel form (lebih besar dari kontrol di dalamnya). */
+  --auth-card-radius: 20px;
 
   /* Gradien latar (Phase 4) */
   --bg-app: linear-gradient(135deg, #eaf5f4 0%, #d8eeea 50%, #e0f1e8 100%);
@@ -328,6 +333,10 @@
     padding: 0 12px 0 24px;
     border-radius: 32px;
     overflow: visible;
+    transition:
+      background-color 220ms ease,
+      border-color 220ms ease,
+      color 220ms ease;
   }
 
   /*
@@ -335,9 +344,9 @@
    * agar teks putih tetap lolos kontras di area foto yang terang.
    */
   .site-nav[data-variant="transparent"] {
-    background: rgba(8, 41, 50, 0.46);
-    -webkit-backdrop-filter: blur(16px) saturate(140%);
-    backdrop-filter: blur(16px) saturate(140%);
+    background: rgba(8, 41, 50, 0.55);
+    -webkit-backdrop-filter: blur(16px) saturate(115%);
+    backdrop-filter: blur(16px) saturate(115%);
     border: 1px solid rgba(255, 255, 255, 0.22);
     box-shadow: 0 8px 32px rgba(8, 41, 50, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.18);
     color: #fff;

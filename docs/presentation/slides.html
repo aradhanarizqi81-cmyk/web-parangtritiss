@@ -1,0 +1,845 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sistem Tiket &amp; Kunjungan Pantai Parangtritis — Model Prototype</title>
+<style>
+  :root{
+    --ink:#04161c;--deep:#07232c;--panel:#0d3441;--panel2:#124553;
+    --line:rgba(255,255,255,.12);--text:#ecf6f5;--muted:#a7c4c5;
+    --gold:#f2b45c;--gold2:#ffd79a;--teal:#5fd0c7;--teal2:#9ae8e1;--coral:#f28b6f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:#031116;color:var(--text);
+    font-family:"Segoe UI","Segoe UI Variable",system-ui,-apple-system,sans-serif;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  body{display:flex;flex-direction:column;align-items:center;gap:26px;padding:26px 0 60px}
+  .slide{width:1280px;height:720px;flex:0 0 auto;position:relative;overflow:hidden;
+    padding:42px 60px 44px;
+    background:
+      radial-gradient(900px 520px at 92% 4%,rgba(95,208,199,.13),transparent 62%),
+      radial-gradient(760px 480px at 2% 96%,rgba(242,180,92,.09),transparent 60%),
+      linear-gradient(155deg,#04171d 0%,#07242e 52%,#082e38 100%);
+    color:var(--text);}
+  .slide::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;
+    background-image:linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px);
+    background-size:64px 64px;
+    -webkit-mask-image:radial-gradient(ellipse at 70% 20%,#000 0%,transparent 72%);
+    mask-image:radial-gradient(ellipse at 70% 20%,#000 0%,transparent 72%);}
+  .slide::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;
+    background:linear-gradient(90deg,var(--teal),var(--gold) 55%,transparent 92%);opacity:.75}
+  .head{position:relative;z-index:3;margin-bottom:20px}
+  .kicker{font-size:11px;letter-spacing:2.2px;text-transform:uppercase;color:var(--gold);
+    font-weight:700;display:flex;align-items:center;gap:10px}
+  .kicker::before{content:"";width:26px;height:2px;background:var(--gold);display:block}
+  h1{font-size:37px;line-height:1.12;margin:9px 0 0;font-weight:650;letter-spacing:-.5px}
+  h1 .accent{color:var(--gold2)}
+  .sub{margin:8px 0 0;font-size:14px;line-height:1.5;color:var(--muted);max-width:980px}
+  .body{position:relative;z-index:3;flex:1;min-height:0}
+  .foot{position:absolute;left:60px;right:60px;bottom:18px;z-index:3;display:flex;
+    justify-content:space-between;align-items:center;font-size:10.5px;color:rgba(236,246,245,.45);
+    letter-spacing:.4px}
+  .foot .dot{color:var(--gold);margin:0 7px}
+  .pagenum{font-variant-numeric:tabular-nums;color:var(--gold);font-weight:700;letter-spacing:1px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .card{background:linear-gradient(145deg,rgba(255,255,255,.065),rgba(255,255,255,.018));
+    border:1px solid var(--line);border-radius:14px;padding:16px 18px;position:relative;overflow:hidden}
+  .card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--teal);opacity:.8}
+  .card.gold::before{background:var(--gold)}
+  .card.coral::before{background:var(--coral)}
+  .card h3{margin:0 0 7px;font-size:15px;font-weight:650;letter-spacing:.1px}
+  .card p{margin:0;font-size:12.5px;line-height:1.48;color:var(--muted)}
+  .card .tag{display:inline-block;font-size:10px;letter-spacing:1.4px;text-transform:uppercase;
+    color:var(--teal2);font-weight:700;margin-bottom:6px}
+  .card.gold .tag{color:var(--gold2)}
+  .num{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+    font-size:12px;font-weight:800;background:rgba(95,208,199,.18);color:var(--teal2);
+    border:1px solid rgba(95,208,199,.35);flex:0 0 auto}
+  .num.gold{background:rgba(242,180,92,.16);color:var(--gold2);border-color:rgba(242,180,92,.38)}
+  .chiprow{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{font-size:11px;line-height:1;padding:7px 10px;border-radius:999px;
+    border:1px solid rgba(95,208,199,.28);background:rgba(95,208,199,.08);color:var(--teal2)}
+  .chip.gold{border-color:rgba(242,180,92,.32);background:rgba(242,180,92,.08);color:var(--gold2)}
+  .tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:12.2px;line-height:1.35}
+  .tbl th{ text-align:left;font-size:10.5px;letter-spacing:1.3px;text-transform:uppercase;color:var(--gold);
+    background:rgba(242,180,92,.08);padding:9px 11px;border-bottom:1px solid rgba(242,180,92,.22)}
+  .tbl th:first-child{border-radius:9px 0 0 0}.tbl th:last-child{border-radius:0 9px 0 0}
+  .tbl td{padding:8px 11px;border-bottom:1px solid rgba(255,255,255,.075);vertical-align:top;color:var(--text)}
+  .tbl tr:nth-child(even) td{background:rgba(255,255,255,.018)}
+  .tbl td.muted{color:var(--muted)}
+  .tbl .ok{color:var(--teal2);font-weight:800;text-align:center}
+  .tbl .no{color:rgba(236,246,245,.28);text-align:center}
+  .tbl .mono{font-family:"Cascadia Code",Consolas,monospace;font-size:11px;color:var(--gold2)}
+  /* cover */
+  .cover{padding:0;display:block}
+  .cover .photo{position:absolute;inset:0;background:url("../../frontend/public/places/parangtritis.jpg") center 40%/cover no-repeat;
+    filter:saturate(.85)}
+  .cover .shade{position:absolute;inset:0;background:
+    linear-gradient(90deg,#04161c 0%,rgba(4,22,28,.96) 38%,rgba(4,22,28,.72) 58%,rgba(4,22,28,.28) 100%),
+    linear-gradient(0deg,rgba(4,22,28,.92),transparent 45%)}
+  .cover .inner{position:absolute;left:68px;top:82px;width:680px}
+  .badge{display:inline-flex;align-items:center;gap:9px;font-size:10.5px;letter-spacing:2.4px;
+    text-transform:uppercase;font-weight:800;color:var(--gold);border:1px solid rgba(242,180,92,.45);
+    padding:8px 13px;border-radius:999px;background:rgba(242,180,92,.07)}
+  .badge .pulse{width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px rgba(242,180,92,.14)}
+  .cover h1{font-size:60px;line-height:1.04;margin:26px 0 0;letter-spacing:-1.4px;font-weight:700}
+  .cover h1 span{color:var(--gold2)}
+  .cover .lead{margin:20px 0 0;font-size:16px;line-height:1.55;color:#cfe2e1;max-width:560px}
+  .cover .chips{margin-top:28px;display:flex;gap:8px;flex-wrap:wrap;max-width:600px}
+  .cover .chips span{font-size:11.5px;padding:8px 11px;border-radius:8px;
+    border:1px solid rgba(255,255,255,.18);background:rgba(4,22,28,.55);color:#dcebea;backdrop-filter:blur(4px)}
+  .cover .meta{position:absolute;left:68px;bottom:46px;display:flex;gap:34px;font-size:11px;color:rgba(236,246,245,.62)}
+  .cover .meta b{display:block;color:var(--gold2);font-size:10px;letter-spacing:1.6px;text-transform:uppercase;margin-bottom:4px}
+  .cover .side{position:absolute;right:44px;top:50%;transform:translateY(-50%);writing-mode:vertical-rl;
+    font-size:10px;letter-spacing:3.4px;text-transform:uppercase;color:rgba(255,255,255,.55)}
+  .wave{position:absolute;left:0;right:0;bottom:0;width:100%;height:110px;opacity:.9}
+  /* prototype chevrons */
+  .proto{display:flex;align-items:stretch;margin-top:8px}
+  .pstep{position:relative;flex:1;padding:20px 20px 18px 30px;min-height:150px;
+    background:linear-gradient(145deg,rgba(95,208,199,.11),rgba(95,208,199,.03));
+    border:1px solid rgba(95,208,199,.18);border-right:none;
+    clip-path:polygon(0 0,calc(100% - 20px) 0,100% 50%,calc(100% - 20px) 100%,0 100%,20px 50%)}
+  .pstep:first-child{padding-left:24px;clip-path:polygon(0 0,calc(100% - 20px) 0,100% 50%,calc(100% - 20px) 100%,0 100%)}
+  .pstep:last-child{clip-path:polygon(0 0,100% 0,100% 100%,0 100%,20px 50%)}
+  .pstep:nth-child(2){background:linear-gradient(145deg,rgba(95,208,199,.14),rgba(95,208,199,.04))}
+  .pstep:nth-child(3){background:linear-gradient(145deg,rgba(242,180,92,.15),rgba(242,180,92,.04));border-color:rgba(242,180,92,.22)}
+  .pstep:nth-child(4){background:linear-gradient(145deg,rgba(242,180,92,.10),rgba(242,180,92,.03))}
+  .pstep .n{font-size:10px;letter-spacing:2px;color:var(--gold);font-weight:800}
+  .pstep h3{margin:8px 0 6px;font-size:14px;line-height:1.2;font-weight:650}
+  .pstep p{margin:0;font-size:11px;line-height:1.4;color:var(--muted)}
+  .loop{margin-top:16px;display:flex;align-items:center;gap:12px;font-size:11.5px;color:var(--muted)}
+  .loop .line{flex:1;height:1px;background:repeating-linear-gradient(90deg,rgba(242,180,92,.55) 0 6px,transparent 6px 12px);position:relative}
+  .loop .line::after{content:"";position:absolute;left:0;top:-3px;border-top:3.5px solid transparent;border-bottom:3.5px solid transparent;border-right:8px solid var(--gold)}
+  .loop b{color:var(--gold2)}
+  /* timeline */
+  .tl{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+  .tl .item{background:linear-gradient(150deg,rgba(255,255,255,.055),rgba(255,255,255,.015));
+    border:1px solid var(--line);border-radius:12px;padding:12px 13px;min-height:132px;position:relative}
+  .tl .item .top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  .tl .item .n{font-family:"Cascadia Code",Consolas,monospace;font-size:10px;color:var(--gold);font-weight:700}
+  .tl .item h3{margin:0;font-size:12.8px;line-height:1.25;font-weight:650}
+  .tl .item p{margin:5px 0 0;font-size:10.6px;line-height:1.38;color:var(--muted)}
+  .tl .item::after{content:"";position:absolute;right:10px;top:10px;width:5px;height:5px;border-radius:50%;background:var(--teal);opacity:.65}
+  .callout{border:1px solid rgba(242,180,92,.3);background:rgba(242,180,92,.07);border-radius:12px;
+    padding:13px 16px;font-size:12px;line-height:1.5;color:#f5e3c8}
+  .callout b{color:var(--gold2)}
+  /* stats */
+  .stat{border:1px solid var(--line);border-radius:14px;padding:18px 20px;background:linear-gradient(150deg,rgba(255,255,255,.06),rgba(255,255,255,.015))}
+  .stat .big{font-size:44px;line-height:1;font-weight:750;color:var(--gold2);letter-spacing:-1px}
+  .stat .lbl{margin-top:7px;font-size:11.5px;color:var(--muted);line-height:1.35}
+  /* ERD */
+  .erd{position:relative;width:1152px;height:470px;margin-top:2px}
+  .erd svg{position:absolute;inset:0;width:1152px;height:470px;overflow:visible}
+  .erd-node{position:absolute;background:linear-gradient(150deg,#123f4c,#0c2f3a);
+    border:1px solid rgba(95,208,199,.3);border-radius:9px;overflow:hidden;
+    box-shadow:0 10px 22px rgba(0,0,0,.22)}
+  .erd-node .h{background:rgba(95,208,199,.16);border-bottom:1px solid rgba(95,208,199,.22);
+    padding:5px 9px;font-size:10.5px;font-weight:800;letter-spacing:.7px;color:var(--teal2);
+    font-family:"Cascadia Code",Consolas,monospace}
+  .erd-node.core{border-color:rgba(242,180,92,.5)}
+  .erd-node.core .h{background:rgba(242,180,92,.18);border-color:rgba(242,180,92,.28);color:var(--gold2)}
+  .erd-node .f{padding:7px 9px;font-size:10.3px;line-height:1.4;color:#cfe2e1}
+  .erd-node .f em{font-style:normal;color:var(--muted);font-size:9.4px}
+  .erd-label{fill:#bcd7d7;font-size:10px;font-weight:700;font-family:"Segoe UI",sans-serif;
+    paint-order:stroke;stroke:#082e38;stroke-width:4px;stroke-linejoin:round}
+  .legend{display:flex;gap:18px;align-items:center;font-size:10.5px;color:var(--muted);margin-top:8px}
+  .legend b{color:var(--text)}
+  /* flowchart */
+  .flow{position:relative;width:1152px;height:520px}
+  .flow svg{position:absolute;inset:0;width:1152px;height:520px;overflow:visible}
+  .fnode{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;
+    font-size:12.2px;line-height:1.25;color:var(--text);padding:6px 12px;
+    background:linear-gradient(150deg,#134754,#0d3541);border:1px solid rgba(95,208,199,.3);
+    border-radius:9px;box-shadow:0 8px 18px rgba(0,0,0,.18)}
+  .fnode span{display:block;font-size:10px;line-height:1.3;color:var(--muted);margin-top:2px}
+  .fnode b{color:var(--gold2);font-weight:700}
+  .fnode.start,.fnode.end{border-radius:999px;background:linear-gradient(150deg,rgba(95,208,199,.32),rgba(95,208,199,.14));
+    border-color:rgba(95,208,199,.55);font-weight:700;color:#e9fffc;letter-spacing:.3px}
+  .fnode.decision{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:linear-gradient(150deg,#4a3a1b,#2d2a1c);
+    border:none;color:#ffe8c2;font-size:11.6px;font-weight:650;padding:0 40px}
+  .fnode.decision::after{content:"";position:absolute;inset:2px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);
+    border:1px solid rgba(242,180,92,.5);pointer-events:none}
+  .fnode.io{transform:skewX(-11deg);border-color:rgba(95,208,199,.42)}
+  .fnode.io .in{transform:skewX(11deg)}
+  .fnode.error{background:linear-gradient(150deg,rgba(242,139,111,.2),rgba(242,139,111,.07));
+    border-color:rgba(242,139,111,.42);color:#ffd9ce;font-size:11px}
+  .edge{fill:none;stroke:rgba(154,232,225,.55);stroke-width:1.6}
+  .edge.dash{stroke-dasharray:5 4;stroke:rgba(242,180,92,.5)}
+  .edge-label{fill:#cfe2e1;font-size:9.8px;font-weight:700;font-family:"Segoe UI",sans-serif;
+    paint-order:stroke;stroke:#082e38;stroke-width:5px;stroke-linejoin:round}
+  .flownote{position:absolute;border:1px solid rgba(242,180,92,.26);background:rgba(242,180,92,.06);
+    border-radius:11px;padding:12px 14px;font-size:10.8px;line-height:1.45;color:#efdcc0}
+  .flownote b{color:var(--gold2)}
+  .flownote .mini{display:block;margin-top:6px;color:var(--muted);font-size:9.6px}
+  /* misc */
+  .role{display:flex;gap:13px;align-items:flex-start}
+  .avatar{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;
+    font-size:12px;font-weight:800;letter-spacing:.5px;background:rgba(95,208,199,.15);
+    border:1px solid rgba(95,208,199,.36);color:var(--teal2);flex:0 0 auto}
+  .avatar.gold{background:rgba(242,180,92,.14);border-color:rgba(242,180,92,.38);color:var(--gold2)}
+  .avatar.coral{background:rgba(242,139,111,.14);border-color:rgba(242,139,111,.36);color:#ffcdbf}
+  .bullets{margin:0;padding:0;list-style:none}
+  .bullets li{position:relative;padding-left:16px;font-size:12.2px;line-height:1.45;color:var(--muted);margin-bottom:6px}
+  .bullets li::before{content:"";position:absolute;left:0;top:6px;width:6px;height:6px;border-radius:2px;background:var(--teal);opacity:.8}
+  .bullets b{color:var(--text);font-weight:600}
+  .step{display:flex;gap:11px;align-items:flex-start;margin-bottom:9px}
+  .step .txt{font-size:12.2px;line-height:1.4;color:var(--muted)}
+  .step .txt b{color:var(--text);display:block;font-size:12.8px;margin-bottom:1px}
+  .matrix td:nth-child(n+2){text-align:center}
+  .matrix th:nth-child(n+2){text-align:center}
+  .close{display:flex;flex-direction:column;justify-content:center;height:100%}
+  .bigthanks{font-size:56px;line-height:1;font-weight:750;letter-spacing:-1.2px;margin:10px 0 0}
+  .bigthanks span{color:var(--gold2)}
+  .split{display:grid;grid-template-columns:1.25fr .75fr;gap:22px}
+  .borderbox{border:1px dashed rgba(95,208,199,.28);border-radius:14px;padding:16px 18px;background:rgba(95,208,199,.03)}
+  .borderbox h3{margin:0 0 6px;font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--teal2)}
+  .borderbox p{margin:0;font-size:11.5px;line-height:1.5;color:var(--muted)}
+  @page{size:1280px 720px;margin:0}
+  @media print{
+    body{display:block;padding:0;gap:0;background:#031116}
+    .slide{margin:0;break-after:page}
+    .slide:last-child{break-after:auto}
+  }
+</style>
+</head>
+<body>
+<!-- 01 COVER -->
+<section class="slide cover">
+  <div class="photo"></div><div class="shade"></div>
+  <div class="inner">
+    <div class="badge"><span class="pulse"></span> Prototype · Program RPL</div>
+    <h1>Sistem Tiket &amp; Kunjungan<br><span>Pantai Parangtritis</span></h1>
+    <p class="lead">Pengelolaan tiket, pembayaran, check-in gerbang, fasilitas, dan laporan kunjungan dalam satu sistem terintegrasi.</p>
+    <div class="chips">
+      <span>Laravel 13</span><span>MySQL 8</span><span>Next.js 16</span>
+      <span>Tailwind CSS 4</span><span>REST API · Sanctum</span>
+    </div>
+  </div>
+  <div class="meta">
+    <div><b>Model</b>Prototype</div>
+    <div><b>Peran</b>4 pengguna</div>
+    <div><b>Jalur</b>Online · Loket · Gerbang</div>
+  </div>
+  <div class="side">Rekayasa Perangkat Lunak · Tugas Akhir</div>
+  <svg class="wave" viewBox="0 0 1280 110" preserveAspectRatio="none">
+    <path d="M0,74 C210,18 410,112 640,64 C870,16 1080,96 1280,46 L1280,110 L0,110 Z" fill="rgba(95,208,199,.10)"/>
+    <path d="M0,92 C250,52 470,118 720,82 C940,50 1100,104 1280,78 L1280,110 L0,110 Z" fill="rgba(242,180,92,.06)"/>
+  </svg>
+</section>
+
+<!-- 02 LATAR BELAKANG -->
+<section class="slide">
+  <div class="head">
+    <div class="kicker">01 · Latar Belakang</div>
+    <h1>Wisata ramai, pengelolaan tiket masih <span class="accent">manual</span>.</h1>
+    <p class="sub">Parangtritis adalah destinasi unggulan DIY. Volume kunjungan yang tinggi dan fluktuatif menuntut pencatatan yang cepat, akurat, dan terpusat.</p>
+  </div>
+  <div class="body">
+    <div class="grid2" style="gap:14px">
+      <div class="card">
+        <div class="tag">Kondisi lapangan</div>
+        <h3>Volume kunjungan tinggi &amp; fluktuatif</h3>
+        <p>Lonjakan terjadi pada musim libur dan akhir pekan. Antrean loket serta pencatatan manual memperlambat pelayanan.</p>
+      </div>
+      <div class="card gold">
+        <div class="tag">Risiko operasional</div>
+        <h3>Human error &amp; tiket ganda</h3>
+        <p>Perhitungan tarif, jumlah wisatawan, dan kendaraan dicatat manual. Validasi tiket di gerbang sulit dipastikan sekali pakai.</p>
+      </div>
+      <div class="card">
+        <div class="tag">Data &amp; laporan</div>
+        <h3>Rekap tidak real-time</h3>
+        <p>Data kunjungan, pembayaran, dan identitas tersebar. Pengelola sulit melihat pendapatan dan keramaian secara langsung.</p>
+      </div>
+      <div class="card coral">
+        <div class="tag">Integrasi</div>
+        <h3>Online dan gerbang belum terhubung</h3>
+        <p>Booking online, pembayaran, penerbitan tiket, dan check-in belum berada dalam satu alur yang konsisten.</p>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:16px">
+      <b>Mengapa model prototype?</b> Kebutuhan operasional lapangan dinamis. Prototype memungkinkan demo cepat per peran, umpan balik, lalu revisi pada iterasi berikutnya.
+    </div>
+  </div>
+  <div class="foot"><span>Sistem Tiket &amp; Kunjungan Pantai Parangtritis<span class="dot">·</span>Model Prototype</span><span class="pagenum">02 / 19</span></div>
+</section>
+
+<!-- 03 PERMASALAHAN -->
+<section class="slide">
+  <div class="head">
+    <div class="kicker">02 · Permasalahan</div>
+    <h1>Enam pertanyaan yang harus dijawab <span class="accent">sistem</span>.</h1>
+  </div>
+  <div class="body">
+    <div class="grid2" style="gap:10px 26px">
+      <div class="step"><span class="num">1</span><div class="txt"><b>Perancangan sistem</b>Bagaimana merancang sistem tiket &amp; kunjungan berbasis web dengan model prototype?</div></div>
+      <div class="step"><span class="num">2</span><div class="txt"><b>Perhitungan tarif</b>Bagaimana mengotomatisasi tarif wisatawan dan kendaraan agar konsisten dan tidak dapat dimanipulasi dari klien?</div></div>
+      <div class="step"><span class="num">3</span><div class="txt"><b>Integrasi transaksi</b>Bagaimana menyatukan transaksi loket dan booking online dalam satu alur yang terintegrasi?</div></div>
+      <div class="step"><span class="num">4</span><div class="txt"><b>Validasi gerbang</b>Bagaimana memvalidasi tiket dan check-in agar tidak terjadi duplikasi saat scan bersamaan?</div></div>
+      <div class="step"><span class="num">5</span><div class="txt"><b>Laporan &amp; privasi</b>Bagaimana menyajikan dashboard dan laporan tanpa mengekspos data pribadi seperti NIK?</div></div>
+      <div class="step"><span class="num">6</span><div class="txt"><b>Hak akses</b>Bagaimana membatasi fitur untuk visitor, cashier, gate staff, dan admin secara aman?</div></div>
+    </div>
+    <div class="borderbox" style="margin-top:14px">
+      <h3>Fokus penyelesaian</h3>
+      <p>Backend menjadi sumber kebenaran tunggal untuk harga, status transaksi, tiket, check-in, dan otorisasi. Frontend hanya menampilkan dan meneruskan permintaan.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Sistem Tiket &amp; Kunjungan Pantai Parangtritis<span class="dot">·</span>Model Prototype</span><span class="pagenum">03 / 19</span></div>
+</section>
+
+<!-- 04 TUJUAN -->
+<section class="slide">
+  <div class="head">
+    <div class="kicker">03 · Tujuan &amp; Manfaat</div>
+    <h1>Hasil yang ingin dicapai dari <span class="accent">prototype</span>.</h1>
+  </div>
+  <div class="body">
+    <div class="grid2" style="gap:14px">
+      <div class="card gold">
+        <div class="tag">Tujuan sistem</div>
+        <h3>Membangun alur tiket terintegrasi</h3>
+        <ul class="bullets">
+          <li>Booking online dan transaksi loket dalam satu basis data.</li>
+          <li>Penerbitan tiket otomatis setelah pembayaran lunas.</li>
+          <li>Check-in gerbang berbasis barcode sekali pakai.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="tag">Tujuan teknis</div>
+        <h3>Menjaga konsistensi &amp; keamanan data</h3>
+        <ul class="bullets">
+          <li>Perhitungan tarif dan promo hanya di backend.</li>
+          <li>Snapshot tarif/promo menjaga histori transaksi.</li>
+          <li>Row lock dan unique constraint mencegah duplikasi.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="tag">Manfaat pengelola</div>
+        <h3>Monitoring dan laporan real-time</h3>
+        <ul class="bullets">
+          <li>Dashboard kunjungan, pendapatan, kendaraan, dan identitas.</li>
+          <li>Filter tanggal, sumber transaksi, dan status.</li>
+          <li>Ekspor CSV untuk kebutuhan rekap.</li>
+        </ul>
+      </div>
+      <div class="card coral">
+        <div class="tag">Manfaat wisatawan &amp; petugas</div>
+        <h3>Layanan lebih cepat dan jelas</h3>
+        <ul class="bullets">
+          <li>Wisatawan dapat booking dan mencetak tiket sendiri.</li>
+          <li>Petugas loket dan gerbang mendapat validasi otomatis.</li>
+          <li>Klaim fasilitas tercatat dan tidak dapat diulang.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Sistem Tiket &amp; Kunjungan Pantai Parangtritis<span class="dot">·</span>Model Prototype</span><span class="pagenum">04 / 19</span></div>
+</section>
+
+<!-- 05 BATASAN -->
+<section class="slide">
+  <div class="head">
+    <div class="kicker">04 · Batasan Masalah</div>
+    <h1>Ruang lingkup yang <span class="accent">dibatasi</span> agar fokus.</h1>
+  </div>
+  <div class="body">
+    <div class="split">
+      <div>
+        <div class="step"><span class="num gold">1</span><div class="txt"><b>Prototype akademik</b>Bukan sistem produksi; fokus pada pembuktian alur dan konsep.</div></div>
+        <div class="step"><span class="num gold">2</span><div class="txt"><b>Pembayaran simulasi</b>Booking online memakai simulasi, bukan payment gateway sungguhan.</div></div>
+        <div class="step"><span class="num gold">3</span><div class="txt"><b>Tarif konfigurasi awal</b>Nominal adalah data proyek, bukan klaim tarif resmi terverifikasi.</div></div>
+        <div class="step"><span class="num gold">4</span><div class="txt"><b>Satu lokasi</b>Studi kasus hanya Pantai Parangtritis, tanpa multi-destinasi.</div></div>
+        <div class="step"><span class="num gold">5</span><div class="txt"><b>Fokus fitur</b>Tiket, kunjungan, kendaraan, check-in, fasilitas, promo, dan laporan.</div></div>
+      </div>
+      <div class="card gold" style="display:flex;flex-direction:column;justify-content:center">
+        <div class="tag">Catatan penting</div>
+        <h3 style="font-size:20px;line-height:1.25">Prototype divalidasi lewat demo, bukan uji produksi.</h3>
+        <p style="margin-top:8px">Karena itu, verifikasi MySQL, build frontend, dan E2E tetap perlu dijalankan di environment yang siap sebelum digunakan secara nyata.</p>
+        <div class="chiprow" style="margin-top:14px">
+          <span class="chip">Demo per peran</span><span class="chip">Feedback</span><span class="chip">Revisi</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Sistem Tiket &amp; Kunjungan Pantai Parangtritis<span class="dot">·</span>Model Prototype</span><span class="pagenum">05 / 19</span></div>
+</section>
+<!-- 06 MODEL PROTOTYPE -->
+<section class="slide">
+  <div class="head">
+    <div class="kicker">05 · Metode Pengembangan</div>
+    <h1>Model <span class="accent">prototype</span>: cepat didemokan, mudah direvisi.</h1>
+    <p class="sub">Setiap putaran menghasilkan versi yang dapat diuji pengguna, lalu disempurnakan pada iterasi berikutnya.</p>
+  </div>
+  <div class="body">
+    <div class="proto">
+      <div class="pstep"><div class="n">01</div><h3>Communication</h3><p>Analisis kebutuhan tiket, kunjungan, aktor, tarif, dan alur lapangan.</p></div>
+      <div class="pstep"><div class="n">02</div><h3>Quick Plan</h3><p>Ruang lingkup per fase, kontrak API, dan prioritas fitur.</p></div>
+      <div class="pstep"><div class="n">03</div><h3>Quick Design</h3><p>ERD, wireframe halaman visitor, loket, gerbang, dan admin.</p></div>
+      <div class="pstep"><div class="n">04</div><h3>Construction</h3><p>Implementasi backend Laravel dan frontend Next.js per fase.</p></div>
+      <div class="pstep"><div class="n">05</div><h3>Delivery &amp; Feedback</h3><p>Demo per peran, evaluasi, lalu revisi pada iterasi berikutnya.</p></div>
+    </div>
+    <div class="loop"><span class="line"></span><span><b>Iterasi:</b> demo → evaluasi → revisi → demo berikutnya</span></div>
+    <div class="grid2" style="margin-top:14px;gap:14px">
+      <div class="card">
+        <div class="tag">Mengapa cocok</div>
+        <h3>Kebutuhan pengguna lapangan mudah berubah</h3>
+        <p>Petugas loket, gerbang, dan admin memiliki alur berbeda. Prototype memungkinkan validasi cepat sebelum fitur diperdalam.</p>
+      </div>
+      <div class="card gold">
+        <div class="tag">Bukti iterasi</div>
+        <h3>Fitur bertambah dari feedback</h3>
+        <p>Promo, indikator keramaian, fasilitas gratis, dan penukaran tiket online ditambahkan setelah alur utama berjalan.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Sistem Tiket &amp; Kunjungan Pantai Parangtritis<span class="dot">·</span>Model Prototype</span><span class="pagenum">06 / 19</span></div>
+</section>
+
+<!-- 07 AKTOR -->
+<section class="slide">
+  <div class="head">
+    <div class="kicker">06 · Analisis Kebutuhan</div>
+    <h1>Empat peran, empat <span class="accent">tanggung jawab</span> berbeda.</h1>
+  </div>
+  <div class="body">
+    <div class="grid2" style="gap:14px">
+      <div class="card">
+        <div class="role"><div class="avatar">VS</div><div><div class="tag" style="margin:0">Visitor</div><h3 style="margin:1px 0 5px">Wisatawan</h3></div></div>
+        <p>Registrasi/login, memilih tanggal dan jumlah wisatawan, memilih kendaraan, melakukan simulasi pembayaran, melihat riwayat, dan mencetak tiket.</p>
+      </div>
+      <div class="card gold">
+        <div class="role"><div class="avatar gold">CS</div><div><div class="tag" style="margin:0">Cashier</div><h3 style="margin:1px 0 5px">Petugas loket</h3></div></div>
+        <p>Membuat transaksi tunai, menghitung tarif dan promo, mengonfirmasi pembayaran, mencetak tiket, serta mengklaim fasilitas pengunjung.</p>
+      </div>
+      <div class="card coral">
+        <div class="role"><div class="avatar coral">GT</div><div><div class="tag" style="margin:0">Gate Staff</div><h3 style="margin:1px 0 5px">Petugas gerbang</h3></div></div>
+        <p>Memindai barcode transaksi, memvalidasi tiket, mencatat check-in, menolak duplikasi, dan mencetak tiket booking online lewat QR penukaran.</p>
+      </div>
+      <div class="card">
+        <div class="role"><div class="avatar">AD</div><div><div class="tag" style="margin:0">Admin</div><h3 style="margin:1px 0 5px">Pengelola</h3></div></div>
+        <p>Mengelola tarif, promo, dan pengguna; memantau keramaian; mengakses dashboard, laporan kunjungan, transaksi, kendaraan, dan identitas.</p>
+      </div>
+    </div>
+    <div class="borderbox" style="margin-top:14px">
+      <h3>Kebutuhan non-fungsional</h3>
+      <div class="chiprow" style="margin-top:8px">
+        <span class="chip">Keamanan token &amp; NIK</span><span class="chip">Konsistensi transaksi</span>
+        <span class="chip">Responsif</span><span class="chip">Audit trail</span><span class="chip">Rate limiting</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Sistem Tiket &amp; Kunjungan Pantai Parangtritis<span class="dot">·</span>Model Prototype</span><span class="pagenum">07 / 19</span></div>
+</section>
+
+<!-- 08 ARSITEKTUR -->
+<section class="slide">
+  <div class="head">
+    <div class="kicker">07 · Arsitektur Sistem</div>
+    <h1>Browser → BFF → API → <span class="accent">MySQL</span>.</h1>
+    <p class="sub">Frontend tidak menyimpan token di localStorage. Token berada di cookie HttpOnly dan diteruskan oleh server Next.js.</p>
+  </div>
+  <div class="body">
+    <div style="display:flex;align-items:stretch;margin-top:6px">
+      <div style="width:240px;border:1px solid var(--line);border-radius:14px;padding:15px 16px;background:linear-gradient(150deg,rgba(255,255,255,.06),rgba(255,255,255,.015))">
+        <div class="tag">Client</div><h3 style="margin:2px 0 8px;font-size:16px">Browser</h3>
+        <p style="margin:0;font-size:11.5px;line-height:1.45;color:var(--muted)">Halaman visitor, loket, gerbang, dan admin. Form, scan barcode, cetak tiket.</p>
+        <div class="chiprow" style="margin-top:10px"><span class="chip">React</span><span class="chip">Tailwind</span></div>
+      </div>
+      <div style="width:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px">
+        <div style="font-size:9px;color:var(--muted);letter-spacing:.5px">HTTPS</div>
+        <div style="width:100%;height:1px;background:rgba(95,208,199,.5);position:relative"><span style="position:absolute;right:-1px;top:-3.5px;border-left:7px solid var(--teal);border-top:3.5px solid transparent;border-bottom:3.5px solid transparent"></span></div>
+      </div>
+      <div style="width:250px;border:1px solid rgba(95,208,199,.3);border-radius:14px;padding:15px 16px;background:linear-gradient(150deg,rgba(95,208,199,.10),rgba(95,208,199,.025))">
+        <div class="tag">BFF</div><h3 style="margin:2px 0 8px;font-size:16px">Next.js Server</h3>
+        <p style="margin:0;font-size:11.5px;line-height:1.45;color:var(--muted)">Route handler memanggil Laravel, menyimpan token di cookie HttpOnly, dan memvalidasi sesi.</p>
+        <div class="chiprow" style="margin-top:10px"><span class="chip">Cookie</span><span class="chip">Route Handler</span></div>
+      </div>
+      <div style="width:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px">
+        <div style="font-size:9px;color:var(--muted);letter-spacing:.5px">JSON</div>
+        <div style="width:100%;height:1px;background:rgba(95,208,199,.5);position:relative"><span style="position:absolute;right:-1px;top:-3.5px;border-left:7px solid var(--teal);border-top:3.5px solid transparent;border-bottom:3.5px solid transparent"></span></div>
+      </div>
+      <div style="width:280px;border:1px solid rgba(242,180,92,.35);border-radius:14px;padding:15px 16px;background:linear-gradient(150deg,rgba(242,180,92,.10),rgba(242,180,92,.025))">
+        <div class="tag" style="color:var(--gold2)">Backend</div><h3 style="margin:2px 0 8px;font-size:16px">Laravel API</h3>
+        <p style="margin:0;font-size:11.5px;line-height:1.45;color:var(--muted)">REST <span style="color:var(--gold2)">/api/v1</span>, Sanctum, role middleware, policy, dan service layer.</p>
+        <div class="chiprow" style="margin-top:10px"><span class="chip gold">Sanctum</span><span class="chip gold">Policy</span><span class="chip gold">Service</span></div>
+      </div>
+      <div style="width:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px">
+        <div style="font-size:9px;color:var(--muted);letter-spacing:.5px">SQL</div>
+        <div style="width:100%;height:1px;background:rgba(95,208,199,.5);position:relative"><span style="position:absolute;right:-1px;top:-3.5px;border-left:7px solid var(--teal);border-top:3.5px solid transparent;border-bottom:3.5px solid transparent"></span></div>
+      </div>
+      <div style="width:216px;border:1px solid var(--line);border-radius:14px;padding:15px 16px;background:linear-gradient(150deg,rgba(255,255,255,.06),rgba(255,255,255,.015))">
+        <div class="tag">Data</div><h3 style="margin:2px 0 8px;font-size:16px">MySQL 8</h3>
+        <p style="margin:0;font-size:11.5px;line-height:1.45;color:var(--muted)">Transaksi, tiket, pembayaran, check-in, fasilitas, promo, audit log.</p>
+        <div class="chiprow" style="margin-top:10px"><span class="chip">InnoDB</span><span class="chip">Index</span></div>
+      </div>
+    </div>
+
+    <div class="grid3" style="margin-top:18px;gap:12px">
+      <div class="card gold" style="padding:13px 16px">
+        <div class="tag">Sumber kebenaran</div>
+        <h3 style="font-size:13px">Harga &amp; status di backend</h3>
+        <p style="font-size:11px">Nilai dari klien diabaikan; promo dihitung server.</p>
+      </div>
+      <div class="card" style="padding:13px 16px">
+        <div class="tag">Keamanan</div>
+        <h3 style="font-size:13px">Token tidak ke JavaScript</h3>
+        <p style="font-size:11px">Cookie HttpOnly + Sanctum Bearer di sisi server.</p>
+      </div>
+      <div class="card coral" style="padding:13px 16px">
+        <div class="tag">Konsistensi</div>
+        <h3 style="font-size:13px">Lock &amp; unique constraint</h3>
+        <p style="font-size:11px">Mencegah check-in, bayar, dan klaim ganda.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Sistem Tiket &amp; Kunjungan Pantai Parangtritis<span class="dot">·</span>Model Prototype</span><span class="pagenum">08 / 19</span></div>
+</section>
+<!-- 09 TAHAPAN -->
+<section class="slide">
+  <div class="head">
+    <div class="kicker">08 · Analisis Tahapan Pengerjaan</div>
+    <h1>Sepuluh fase, satu alur <span class="accent">bertahap</span>.</h1>
+    <p class="sub">Pengerjaan dibagi per fase agar setiap bagian dapat diuji sebelum masuk ke fase berikutnya.</p>
+  </div>
+  <div class="body">
+    <div class="tl">
+      <div class="item"><div class="top"><span class="n">FASE 0</span></div><h3>Audit &amp; kebutuhan</h3><p>Aktor, alur bisnis, daftar fitur, dan batasan.</p></div>
+      <div class="item"><div class="top"><span class="n">FASE 1</span></div><h3>Fondasi database</h3><p>Migrasi, model, enum, seeder, tarif awal.</p></div>
+      <div class="item"><div class="top"><span class="n">FASE 2</span></div><h3>Autentikasi &amp; role</h3><p>Sanctum, middleware role, policy.</p></div>
+      <div class="item"><div class="top"><span class="n">FASE 3</span></div><h3>API &amp; frontend</h3><p>REST <span class="mono">/api/v1</span>, BFF, layout navigasi.</p></div>
+      <div class="item"><div class="top"><span class="n">FASE 4</span></div><h3>Loket &amp; tiket</h3><p>Transaksi tunai, konfirmasi, cetak.</p></div>
+      <div class="item"><div class="top"><span class="n">FASE 5</span></div><h3>Booking online</h3><p>Booking pending, simulasi bayar, tiket.</p></div>
+      <div class="item"><div class="top"><span class="n">FASE 6</span></div><h3>Barcode &amp; gerbang</h3><p>Scan Code128, check-in harian.</p></div>
+      <div class="item"><div class="top"><span class="n">FASE 7</span></div><h3>Dashboard &amp; laporan</h3><p>Filter, paginasi, ekspor CSV.</p></div>
+      <div class="item"><div class="top"><span class="n">FASE 8</span></div><h3>Iterasi lanjutan</h3><p>Promo, keramaian, fasilitas, penukaran.</p></div>
+      <div class="item"><div class="top"><span class="n">FASE 9</span></div><h3>Pengujian</h3><p>PHPUnit, Vitest, build, E2E.</p></div>
+    </div>
+    <div class="callout" style="margin-top:16px">
+      <b>Pola kerja:</b> satu fase → demo → catat feedback → perbaiki → lanjut. Inilah siklus prototype yang membuat fitur tidak menumpuk di akhir.
+    </div>
+  </div>
+  <div class="foot"><span>Sistem Tiket &amp; Kunjungan Pantai Parangtritis<span class="dot">·</span>Model Prototype</span><span class="pagenum">09 / 19</span></div>
+</section>
+
+<!-- 10 ITERASI -->
+<section class="slide">
+  <div class="head">
+    <div class="kicker">09 · Iterasi &amp; Feedback</div>
+    <h1>Fitur yang lahir dari <span class="accent">evaluasi</span>.</h1>
+    <p class="sub">Setelah alur inti berjalan, demo per peran memunculkan kebutuhan tambahan dan perbaikan teknis.</p>
+  </div>
+  <div class="body">
+    <div class="grid2" style="gap:13px">
+      <div class="card gold">
+        <div class="tag">Iterasi 1</div>
+        <h3>Promo &amp; aturan bentrok</h3>
+        <p>Diskon persen/nominal, periode aktif, prioritas, min purchase, max discount, dan snapshot di transaksi. Harga tetap dihitung backend.</p>
+      </div>
+      <div class="card">
+        <div class="tag">Iterasi 2</div>
+        <h3>Indikator keramaian</h3>
+        <p>Ambang sepi/ramai dari kapasitas harian, endpoint admin dan publik, plus hysteresis agar level tidak berkedip.</p>
+      </div>
+      <div class="card">
+        <div class="tag">Iterasi 3</div>
+        <h3>Fasilitas per tiket</h3>
+        <p>Hak fasilitas otomatis setelah lunas, klaim sekali pakai, void saat transaksi dibatalkan, dan audit trail.</p>
+      </div>
+      <div class="card coral">
+        <div class="tag">Iterasi 4</div>
+        <h3>Penukaran tiket online</h3>
+        <p>QR <span class="mono">RDM-</span> untuk mencetak tiket fisik di gerbang; loket 2 hanya memverifikasi read-only.</p>
+      </div>
+    </div>
+    <div class="borderbox" style="margin-top:14px">
+      <h3>Perbaikan teknis dari feedback</h3>
+      <div class="chiprow" style="margin-top:7px">
+        <span class="chip">Prefix API diselaraskan</span><span class="chip">Cache autoload dibersihkan</span>
+        <span class="chip">Filter tanggal SQLite/MySQL</span><span class="chip">Rate limit scan</span><span class="chip">NIK disamarkan</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Sistem Tiket &amp; Kunjungan Pantai Parangtritis<span class="dot">·</span>Model Prototype</span><span class="pagenum">10 / 19</span></div>
+</section>
+
+<!-- 11 FITUR MATRIX -->
+<section class="slide">
+  <div class="head">
+    <div class="kicker">10 · Fitur per Peran</div>
+    <h1>Siapa boleh melakukan <span class="accent">apa</span>.</h1>
+    <p class="sub">Pembatasan dilakukan berlapis: middleware role di route, policy pada resource, dan validasi di service.</p>
+  </div>
+  <div class="body">
+    <table class="tbl matrix">
+      <thead><tr><th style="width:34%">Fitur</th><th>Visitor</th><th>Cashier</th><th>Gate Staff</th><th>Admin</th></tr></thead>
+      <tbody>
+        <tr><td>Booking online</td><td class="ok">✓</td><td class="no">—</td><td class="no">—</td><td class="ok">baca</td></tr>
+        <tr><td>Simulasi pembayaran</td><td class="ok">✓</td><td class="no">—</td><td class="no">—</td><td class="no">—</td></tr>
+        <tr><td>Transaksi tunai loket</td><td class="no">—</td><td class="ok">✓</td><td class="no">—</td><td class="ok">✓</td></tr>
+        <tr><td>Cetak tiket</td><td class="ok">✓</td><td class="ok">✓</td><td class="ok">✓</td><td class="ok">✓</td></tr>
+        <tr><td>Scan &amp; check-in gerbang</td><td class="no">—</td><td class="no">—</td><td class="ok">✓</td><td class="ok">✓</td></tr>
+        <tr><td>Klaim fasilitas</td><td class="no">—</td><td class="ok">✓</td><td class="no">—</td><td class="ok">✓</td></tr>
+        <tr><td>Kelola tarif &amp; promo</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="ok">✓</td></tr>
+        <tr><td>Dashboard &amp; laporan</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="ok">✓</td></tr>
+      </tbody>
+    </table>
+    <div class="grid3" style="margin-top:15px;gap:12px">
+      <div class="card" style="padding:12px 15px"><div class="tag">Route</div><p style="font-size:11px"><span class="mono">role:cashier,admin</span> membatasi namespace.</p></div>
+      <div class="card" style="padding:12px 15px"><div class="tag">Policy</div><p style="font-size:11px">Cek kepemilikan transaksi dan aksi admin.</p></div>
+      <div class="card" style="padding:12px 15px"><div class="tag">Service</div><p style="font-size:11px">Aturan bisnis tetap berlaku meski route lolos.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>Sistem Tiket &amp; Kunjungan Pantai Parangtritis<span class="dot">·</span>Model Prototype</span><span class="pagenum">11 / 19</span></div>
+</section>
+
+<!-- 12 ERD -->
+<section class="slide">
+  <div class="head" style="margin-bottom:10px">
+    <div class="kicker">11 · Entity Relationship Diagram</div>
+    <h1>Relasi inti <span class="accent">transaksi → tiket → check-in</span>.</h1>
+  </div>
+  <div class="body">
+    <div class="erd" id="erd"></div>
+    <div class="legend">
+      <span><b>1</b> = satu</span><span><b>N</b> = banyak</span><span>Garis = foreign key</span>
+      <span style="margin-left:auto">Tabel pendukung: <b>facilities</b> · <b>ticket_facility_entitlements</b> · <b>tariffs</b> · <b>crowd_settings</b> · <b>audit_logs</b></span>
+    </div>
+  </div>
+  <div class="foot"><span>Sistem Tiket &amp; Kunjungan Pantai Parangtritis<span class="dot">·</span>Model Prototype</span><span class="pagenum">12 / 19</span></div>
+</section>
+<!-- 13 FLOW BOOKING -->
+<section class="slide">
+  <div class="head" style="margin-bottom:10px">
+    <div class="kicker">12 · Flowchart · Booking Online</div>
+    <h1>Dari pilih tanggal sampai <span class="accent">tiket terbit</span>.</h1>
+  </div>
+  <div class="body">
+    <div class="flow" id="flow-booking">
+      <div class="flownote" style="left:0;top:4px;width:292px">
+        <b>Simbol</b><br>
+        <span style="font-size:15px">○</span> Mulai / selesai &nbsp; <span style="font-size:15px">▭</span> Proses<br>
+        <span style="font-size:15px">◇</span> Keputusan &nbsp; <span style="font-size:15px">▱</span> Input / output
+        <br><span class="mini">Alur ke bawah = Ya · cabang kanan = Tidak.</span>
+        <span class="mini">Alur mengikuti urutan halaman dan status transaksi.</span>
+      </div>
+      <div class="flownote" style="left:0;top:232px;width:292px">
+        <b>Aturan kunci</b>
+        <span class="mini" style="font-size:10.4px;line-height:1.5;color:#efdcc0">
+          • Booking dibuat dengan status <b>pending</b>.<br>
+          • Tiket <b>tidak</b> dibuat saat booking.<br>
+          • Tiket baru terbit setelah pembayaran <b>success</b>.<br>
+          • Hak fasilitas diberikan bersamaan dengan tiket.
+        </span>
+      </div>
+      <div class="flownote" style="left:0;top:430px;width:292px">
+        <b>Output</b>
+        <span class="mini" style="font-size:10.4px;color:#efdcc0">Tiket individual + barcode grup untuk check-in gerbang.</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Sistem Tiket &amp; Kunjungan Pantai Parangtritis<span class="dot">·</span>Model Prototype</span><span class="pagenum">13 / 19</span></div>
+</section>
+
+<!-- 14 FLOW LOKET -->
+<section class="slide">
+  <div class="head" style="margin-bottom:10px">
+    <div class="kicker">13 · Flowchart · Transaksi Loket</div>
+    <h1>Pembayaran tunai, tiket langsung <span class="accent">tercetak</span>.</h1>
+  </div>
+  <div class="body">
+    <div class="flow" id="flow-counter">
+      <div class="flownote" style="left:0;top:4px;width:292px">
+        <b>Simbol</b><br>
+        <span style="font-size:15px">○</span> Mulai / selesai &nbsp; <span style="font-size:15px">▭</span> Proses<br>
+        <span style="font-size:15px">◇</span> Keputusan &nbsp; <span style="font-size:15px">▱</span> Input / output
+        <br><span class="mini">Alur ke bawah = Ya · cabang kanan = Tidak.</span>
+        <span class="mini">Petugas loket membuat transaksi atas nama pengunjung.</span>
+      </div>
+      <div class="flownote" style="left:0;top:232px;width:292px">
+        <b>Aturan kunci</b>
+        <span class="mini" style="font-size:10.4px;line-height:1.5;color:#efdcc0">
+          • Tarif dan promo dihitung backend.<br>
+          • Pembayaran tunai dikonfirmasi petugas.<br>
+          • Satu transaksi hanya punya satu payment.<br>
+          • Cetak ulang tidak membuat tiket baru.
+        </span>
+      </div>
+      <div class="flownote" style="left:0;top:430px;width:292px">
+        <b>Output</b>
+        <span class="mini" style="font-size:10.4px;color:#efdcc0">Tiket fisik + catatan pencetakan pada audit log.</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Sistem Tiket &amp; Kunjungan Pantai Parangtritis<span class="dot">·</span>Model Prototype</span><span class="pagenum">14 / 19</span></div>
+</section>
+
+<!-- 15 FLOW GATE -->
+<section class="slide">
+  <div class="head" style="margin-bottom:10px">
+    <div class="kicker">14 · Flowchart · Check-in Gerbang</div>
+    <h1>Empat validasi sebelum <span class="accent">check-in</span>.</h1>
+  </div>
+  <div class="body">
+    <div class="flow" id="flow-gate">
+      <div class="flownote" style="left:0;top:4px;width:292px">
+        <b>Simbol</b><br>
+        <span style="font-size:15px">○</span> Mulai / selesai &nbsp; <span style="font-size:15px">▭</span> Proses<br>
+        <span style="font-size:15px">◇</span> Keputusan &nbsp; <span style="font-size:15px">▱</span> Input / output
+        <br><span class="mini">Alur ke bawah = Ya · cabang kanan = Tidak.</span>
+        <span class="mini">Setiap penolakan menampilkan alasan yang berbeda.</span>
+      </div>
+      <div class="flownote" style="left:0;top:232px;width:292px">
+        <b>Urutan validasi</b>
+        <span class="mini" style="font-size:10.4px;line-height:1.5;color:#efdcc0">
+          1. Token barcode ditemukan.<br>
+          2. Pembayaran sukses &amp; status <b>paid</b>.<br>
+          3. Tanggal kunjungan = hari ini.<br>
+          4. Belum pernah check-in.
+        </span>
+      </div>
+      <div class="flownote" style="left:0;top:430px;width:292px">
+        <b>Pengaman</b>
+        <span class="mini" style="font-size:10.4px;color:#efdcc0">Row lock + unique <span style="font-family:Consolas,monospace">transaction_id</span> + satu transaksi database.</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Sistem Tiket &amp; Kunjungan Pantai Parangtritis<span class="dot">·</span>Model Prototype</span><span class="pagenum">15 / 19</span></div>
+</section>
+<!-- 16 KENDALA -->
+<section class="slide">
+  <div class="head">
+    <div class="kicker">15 · Masalah &amp; Kendala</div>
+    <h1>Kendala nyata saat <span class="accent">implementasi</span>.</h1>
+    <p class="sub">Sebagian besar kendala muncul di batas antara frontend, backend, database, dan pengujian.</p>
+  </div>
+  <div class="body">
+    <table class="tbl">
+      <thead><tr><th style="width:4%">No</th><th style="width:39%">Kendala &amp; dampak</th><th>Solusi / mitigasi</th></tr></thead>
+      <tbody>
+        <tr><td class="muted">1</td><td><b>Prefix API ganda</b><br><span class="muted">Kartu keramaian mendapat HTTP 404.</span></td><td>Menyelaraskan path BFF dengan route Laravel; <span class="mono">NEXT_PUBLIC_API_URL</span> dibuat konsisten.</td></tr>
+        <tr><td class="muted">2</td><td><b>Cache autoload/route basi</b><br><span class="muted">Error “Target class does not exist”.</span></td><td><span class="mono">php artisan route:clear</span> + <span class="mono">composer dump-autoload</span>.</td></tr>
+        <tr><td class="muted">3</td><td><b>MySQL tidak aktif saat verifikasi</b><br><span class="muted">Migrasi, build, dan E2E tertunda.</span></td><td>Menjalankan <span class="mono">migrate</span>, seed, lalu test di environment yang siap.</td></tr>
+        <tr><td class="muted">4</td><td><b>Filter tanggal beda driver</b><br><span class="muted"><span class="mono">BETWEEN</span> gagal di SQLite.</span></td><td>Interval setengah terbuka <span class="mono">&gt;= from AND &lt; to + 1 hari</span>.</td></tr>
+        <tr><td class="muted">5</td><td><b>Scan gerbang bersamaan</b><br><span class="muted">Risiko check-in ganda.</span></td><td><span class="mono">lockForUpdate</span> + unique <span class="mono">transaction_checkins.transaction_id</span> + DB transaction.</td></tr>
+        <tr><td class="muted">6</td><td><b>Pembayaran/klaim ganda</b><br><span class="muted">Dua baris pembayaran atau klaim.</span></td><td>Unique <span class="mono">payments.transaction_id</span> dan <span class="mono">(ticket_id, facility_id)</span> + update bersyarat.</td></tr>
+        <tr><td class="muted">7</td><td><b>Harga dikirim dari frontend</b><br><span class="muted">Risiko manipulasi nominal/diskon.</span></td><td>Perhitungan hanya di backend; nilai klien diabaikan.</td></tr>
+        <tr><td class="muted">8</td><td><b>NIK &amp; token sensitif</b><br><span class="muted">Risiko kebocoran data pribadi.</span></td><td>Enkripsi NIK, masking laporan, cookie HttpOnly, audit tanpa NIK mentah.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="foot"><span>Sistem Tiket &amp; Kunjungan Pantai Parangtritis<span class="dot">·</span>Model Prototype</span><span class="pagenum">16 / 19</span></div>
+</section>
+
+<!-- 17 PENGUJIAN -->
+<section class="slide">
+  <div class="head">
+    <div class="kicker">16 · Pengujian</div>
+    <h1>Diuji per alur, bukan hanya <span class="accent">tampilan</span>.</h1>
+  </div>
+  <div class="body">
+    <div class="grid3" style="gap:14px">
+      <div class="stat"><div class="big">17</div><div class="lbl">file test PHPUnit untuk backend</div></div>
+      <div class="stat"><div class="big">4</div><div class="lbl">peran diuji sesuai hak akses</div></div>
+      <div class="stat"><div class="big">3</div><div class="lbl">jalur transaksi: online, loket, gerbang</div></div>
+    </div>
+    <div class="grid2" style="margin-top:16px;gap:16px">
+      <div class="card">
+        <div class="tag">Cakupan</div>
+        <h3 style="margin-bottom:9px">Skenario yang diuji</h3>
+        <div class="chiprow">
+          <span class="chip">Auth &amp; role</span><span class="chip">Booking</span><span class="chip">Loket</span>
+          <span class="chip">Gerbang</span><span class="chip">Promo</span><span class="chip">Fasilitas</span>
+          <span class="chip">Laporan</span><span class="chip">Skema DB</span><span class="chip">E2E journey</span>
+        </div>
+      </div>
+      <div class="card gold">
+        <div class="tag">Skenario promo</div>
+        <h3 style="margin-bottom:9px">15 kasus batas</h3>
+        <p>Tanpa promo · persen · nominal · kedaluwarsa · belum mulai · nonaktif · soft delete · promo bentrok · min purchase · max discount · potongan melebihi subtotal · manipulasi klien.</p>
+      </div>
+    </div>
+    <div class="borderbox" style="margin-top:16px">
+      <h3>Pipeline verifikasi</h3>
+      <div class="chiprow" style="margin-top:7px">
+        <span class="chip">php artisan test</span><span class="chip">npm run lint</span><span class="chip">npm run typecheck</span>
+        <span class="chip">npm run test</span><span class="chip">npm run build</span><span class="chip">Playwright E2E</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Sistem Tiket &amp; Kunjungan Pantai Parangtritis<span class="dot">·</span>Model Prototype</span><span class="pagenum">17 / 19</span></div>
+</section>
+
+<!-- 18 KESIMPULAN -->
+<section class="slide">
+  <div class="head">
+    <div class="kicker">17 · Kesimpulan</div>
+    <h1>Prototype berhasil, dengan <span class="accent">catatan</span>.</h1>
+  </div>
+  <div class="body">
+    <div class="grid2" style="gap:13px">
+      <div class="card gold">
+        <div class="tag">01 · Hasil</div>
+        <h3>Sistem tiket end-to-end</h3>
+        <p>Empat peran dan tiga jalur transaksi berjalan: booking online, loket, dan check-in gerbang.</p>
+      </div>
+      <div class="card">
+        <div class="tag">02 · Arsitektur</div>
+        <h3>Backend sebagai sumber kebenaran</h3>
+        <p>Tarif, promo, status, tiket, check-in, dan otorisasi tidak diserahkan ke frontend.</p>
+      </div>
+      <div class="card">
+        <div class="tag">03 · Metode</div>
+        <h3>Prototype mempercepat revisi</h3>
+        <p>Demo per fase memunculkan promo, keramaian, fasilitas, dan penukaran tiket online.</p>
+      </div>
+      <div class="card coral">
+        <div class="tag">04 · Konsistensi</div>
+        <h3>Data tidak mudah duplikat</h3>
+        <p>Row lock, unique constraint, DB transaction, dan snapshot tarif/promo menjaga histori.</p>
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:14px;gap:14px">
+      <div class="callout"><b>Keterbatasan:</b> pembayaran masih simulasi, belum diuji beban, hysteresis keramaian belum persisten, dan verifikasi MySQL/E2E perlu environment siap.</div>
+      <div class="callout"><b>Saran utama:</b> integrasi payment gateway, QR dinamis, monitoring, uji keamanan/beban, lalu deployment produksi.</div>
+    </div>
+  </div>
+  <div class="foot"><span>Sistem Tiket &amp; Kunjungan Pantai Parangtritis<span class="dot">·</span>Model Prototype</span><span class="pagenum">18 / 19</span></div>
+</section>
+
+<!-- 19 SARAN -->
+<section class="slide">
+  <div class="head">
+    <div class="kicker">18 · Saran &amp; Penutup</div>
+    <h1>Langkah berikutnya menuju <span class="accent">produksi</span>.</h1>
+  </div>
+  <div class="body">
+    <div class="grid3" style="gap:12px">
+      <div class="card gold"><div class="tag">01</div><h3>Payment gateway</h3><p>Ganti simulasi dengan Midtrans/Xendit dan tangani callback secara idempoten.</p></div>
+      <div class="card"><div class="tag">02</div><h3>QR dinamis</h3><p>Token check-in berumur pendek untuk mengurangi risiko screenshot/duplikasi.</p></div>
+      <div class="card"><div class="tag">03</div><h3>Monitoring</h3><p>Log terpusat, alert error, backup database, dan metrik performa.</p></div>
+      <div class="card coral"><div class="tag">04</div><h3>Uji keamanan &amp; beban</h3><p>Pentest, rate limit, uji konkurensi scan, dan load test musim ramai.</p></div>
+      <div class="card"><div class="tag">05</div><h3>Deployment</h3><p>CI/CD, HTTPS, environment terpisah, dan migrasi terkontrol.</p></div>
+      <div class="card"><div class="tag">06</div><h3>Audit &amp; retensi</h3><p>Kebijakan retensi NIK, akses berbasis peran, dan audit berkala.</p></div>
+    </div>
+    <div style="margin-top:22px;display:flex;align-items:flex-end;justify-content:space-between;border-top:1px solid var(--line);padding-top:18px">
+      <div>
+        <div class="kicker" style="margin-bottom:8px">Penutup</div>
+        <div class="bigthanks">Terima <span>kasih</span>.</div>
+      </div>
+      <div style="text-align:right;font-size:11.5px;color:var(--muted);line-height:1.6">
+        Sistem Tiket &amp; Kunjungan Pantai Parangtritis<br>
+        Model Prototype · Program RPL<br>
+        <span style="color:var(--gold2)">Sesi tanya jawab</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Sistem Tiket &amp; Kunjungan Pantai Parangtritis<span class="dot">·</span>Model Prototype</span><span class="pagenum">19 / 19</span></div>
+</section>
+
+<script src="render.js"></script>
+</body>
+</html>

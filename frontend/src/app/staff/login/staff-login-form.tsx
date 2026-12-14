@@ -1,11 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import Alert from "@/components/ui/alert";
-import { buttonClasses } from "@/components/ui/button";
-import { inputClass } from "@/components/ui/input";
+import { AuthField, AuthPasswordField } from "@/components/auth/auth-field";
 import { apiRequest } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/errors";
 import type { User, ValidationErrors } from "@/lib/api/types";
@@ -22,10 +19,8 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
  * dari pengguna, sehingga tidak ada open redirect.
  */
 export default function StaffLoginForm() {
-  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<ValidationErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -90,8 +85,7 @@ export default function StaffLoginForm() {
         return;
       }
 
-      router.replace(destination);
-      router.refresh();
+      window.location.replace(destination);
     } catch (error) {
       if (error instanceof ApiError) {
         setErrors(error.errors ?? {});
@@ -105,115 +99,77 @@ export default function StaffLoginForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} method="post" noValidate className="mt-4">
+    <form onSubmit={onSubmit} method="post" noValidate>
       {formError ? (
-        <div data-testid="staff-login-error" className="mb-6">
-          <Alert tone="warning">{formError}</Alert>
+        <div
+          data-testid="staff-login-error"
+          role="alert"
+          aria-live="polite"
+          className="mb-5 flex gap-3 rounded-[var(--auth-radius)] border border-[var(--auth-error)] bg-[var(--auth-error-bg)] px-3.5 py-3 text-sm leading-6 text-[var(--auth-error)]"
+        >
+          <span aria-hidden="true" className="font-semibold">
+            !
+          </span>
+          <p>{formError}</p>
         </div>
       ) : null}
 
-      <div>
-        <label
-          htmlFor="email"
-          className="block text-sm font-medium text-ivory/90"
-        >
-          Email dinas
-        </label>
-        <input
+      <div className="space-y-4">
+        <AuthField
           id="email"
           name="email"
           type="email"
           inputMode="email"
+          label="Email dinas"
           autoComplete="username"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
-          aria-invalid={emailError ? true : undefined}
-          aria-describedby={emailError ? "email-error" : undefined}
-          className={inputClass(
-            "mt-2 rounded-full border-white/20 bg-white/5 text-ivory placeholder:text-ivory/50 focus:border-white focus:ring-white/25"
-          )}
+          error={emailError}
+          placeholder="nama@email.com"
         />
-        {emailError ? (
-          <p id="email-error" role="alert" className="mt-1.5 text-sm text-danger">
-            {emailError}
-          </p>
-        ) : null}
-      </div>
 
-      <div className="mt-5">
-        <label
-          htmlFor="password"
-          className="block text-sm font-medium text-ivory/90"
+        <AuthPasswordField
+          id="password"
+          name="password"
+          label="Password"
+          autoComplete="current-password"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          error={passwordError}
+          placeholder="Masukkan password"
+        />
+
+        <button
+          type="submit"
+          disabled={pending}
+          className="flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--auth-radius)] bg-[var(--auth-primary)] px-5 text-sm font-semibold text-[var(--auth-on-primary)] transition-colors hover:bg-[var(--auth-primary-hover)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/25 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          Password
-        </label>
-        <div className="relative mt-2">
-          <input
-            id="password"
-            name="password"
-            type={showPassword ? "text" : "password"}
-            autoComplete="current-password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            aria-invalid={passwordError ? true : undefined}
-            aria-describedby={passwordError ? "password-error" : undefined}
-            className={inputClass(
-              "pr-28 rounded-full border-white/20 bg-white/5 text-ivory placeholder:text-ivory/50 focus:border-white focus:ring-white/25"
-            )}
-          />
-          <button
-            type="button"
-            onClick={() => setShowPassword((value) => !value)}
-            aria-controls="password"
-            aria-label={showPassword ? "Sembunyikan password" : "Tampilkan password"}
-            className="absolute inset-y-0 right-0 my-1 mr-1 rounded-lg px-3 text-xs font-semibold text-ocean/70 transition-colors hover:bg-white/10 hover:text-ocean"
-          >
-            {showPassword ? "Sembunyikan" : "Tampilkan"}
-          </button>
-        </div>
-        {passwordError ? (
-          <p
-            id="password-error"
-            role="alert"
-            className="mt-1.5 text-sm text-danger"
-          >
-            {passwordError}
-          </p>
-        ) : null}
+          {pending ? (
+            <>
+              <span
+                aria-hidden="true"
+                className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white"
+              />
+              Memeriksa kredensial...
+            </>
+          ) : (
+            <>
+              Masuk ke portal
+              <span aria-hidden="true">→</span>
+            </>
+          )}
+        </button>
       </div>
 
-      <button
-        type="submit"
-        disabled={pending}
-        className={buttonClasses({
-          size: "lg",
-          className: "mt-4 w-full bg-white text-foreground rounded-full hover:bg-white/90",
-        })}
-      >
-        {pending ? (
-          <>
-            <span
-              aria-hidden="true"
-              className="size-4 animate-spin rounded-full border-2 border-ivory/35 border-t-ivory"
-            />
-            Memeriksa kredensial...
-          </>
-        ) : (
-          "Masuk ke portal"
-        )}
-      </button>
-
-      <div className="mt-5 border-t border-white/20 pt-5">
-        <p className="text-xs leading-6 text-ivory/80">
-          Anda wisatawan?{" "}
-          <Link
-            href="/login"
-            className="font-semibold text-ocean underline decoration-line underline-offset-4 transition-colors hover:text-ocean/80"
-          >
-            Masuk melalui portal wisatawan
-          </Link>
-        </p>
-      </div>
+      <p className="mt-6 text-sm text-[var(--auth-muted)]">
+        Anda wisatawan?{" "}
+        <Link
+          href="/login"
+          className="font-semibold text-[var(--auth-link)] underline-offset-4 hover:underline"
+        >
+          Masuk melalui portal wisatawan
+        </Link>
+      </p>
     </form>
   );
 }

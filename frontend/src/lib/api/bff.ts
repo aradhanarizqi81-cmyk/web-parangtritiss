@@ -5,7 +5,7 @@ import type { ApiResult } from "@/lib/api/types";
 import { getSessionToken } from "@/lib/auth/session";
 
 type BffOptions = {
-  method?: "GET" | "POST";
+  method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   body?: unknown;
 };
 

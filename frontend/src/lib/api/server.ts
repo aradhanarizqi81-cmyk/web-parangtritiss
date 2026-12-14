@@ -6,6 +6,7 @@ type RequestOptions = {
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   body?: unknown;
   token?: string | null;
+  timeoutMs?: number;
 };
 
 async function parseJson(response: Response): Promise<unknown> {
@@ -29,7 +30,7 @@ async function parseJson(response: Response): Promise<unknown> {
  */
 export async function laravelFetch<T>(
   path: string,
-  { method = "GET", body, token }: RequestOptions = {},
+  { method = "GET", body, token, timeoutMs = 15000 }: RequestOptions = {},
 ): Promise<ApiResult<T>> {
   const headers: Record<string, string> = { Accept: "application/json" };
 
@@ -49,6 +50,8 @@ export async function laravelFetch<T>(
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
       cache: "no-store",
+      // Batas waktu agar request yang menggantung tidak menahan render.
+      signal: AbortSignal.timeout(timeoutMs),
     });
   } catch {
     return {

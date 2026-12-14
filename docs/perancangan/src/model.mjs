@@ -1,0 +1,303 @@
+// Model skema basis data — diturunkan langsung dari database/migrations.
+// Satu-satunya sumber data untuk ERD, LRS, dan tabel pada dokumen.
+
+const c = (name, type, flags = {}) => ({ name, type, ...flags });
+const PK = (name, type = "bigint") => c(name, type, { pk: true });
+const FK = (name, type, ref, extra = {}) => c(name, type, { fk: ref, ...extra });
+const TS = () => [c("created_at", "datetime", { nul: true }), c("updated_at", "datetime", { nul: true })];
+
+export const TABLES = [
+  {
+    name: "users",
+    label: "USERS",
+    desc: "Akun pengguna: wisatawan, admin, kasir loket, dan petugas gerbang.",
+    columns: [
+      PK("id"),
+      c("name", "varchar"),
+      c("email", "varchar", { uq: true }),
+      c("email_verified_at", "datetime", { nul: true }),
+      c("password", "varchar"),
+      c("role", "varchar", { note: "visitor/admin/cashier/gate_staff" }),
+      c("phone", "varchar(32)", { nul: true }),
+      c("remember_token", "varchar(100)", { nul: true }),
+      ...TS(),
+    ],
+  },
+  {
+    name: "tariffs",
+    label: "TARIFFS",
+    desc: "Master tarif non-kendaraan (tarif wisatawan) yang dipakai PricingService.",
+    columns: [
+      PK("id"),
+      c("code", "varchar", { uq: true }),
+      c("name", "varchar"),
+      c("unit_tariff", "int"),
+      c("active", "boolean", { note: "default true" }),
+      ...TS(),
+    ],
+  },
+  {
+    name: "vehicle_types",
+    label: "VEHICLE_TYPES",
+    desc: "Master jenis kendaraan beserta tarif satuannya.",
+    columns: [
+      PK("id"),
+      c("code", "varchar", { uq: true, note: "motorcycle/car/bus_truck" }),
+      c("name", "varchar"),
+      c("unit_tariff", "int"),
+      c("active", "boolean"),
+      ...TS(),
+    ],
+  },
+  {
+    name: "transactions",
+    label: "TRANSACTIONS",
+    desc: "Kepala transaksi kunjungan (booking online maupun loket) beserta snapshot tarif dan promo.",
+    columns: [
+      PK("id"),
+      c("transaction_code", "varchar", { uq: true, note: "TRX-YYYYMMDD-XXXXXX" }),
+      c("barcode_token", "varchar", { uq: true, note: "token check-in gerbang" }),
+      FK("user_id", "bigint", "users.id", { nul: true, note: "pemilik booking online" }),
+      FK("cashier_user_id", "bigint", "users.id", { nul: true, note: "kasir pencatat" }),
+      c("source", "varchar", { note: "online/counter" }),
+      c("visit_date", "date"),
+      c("visitor_count", "smallint"),
+      c("visitor_unit_tariff", "int", { note: "snapshot" }),
+      c("visitor_total", "int"),
+      c("vehicle_total", "int"),
+      c("total_amount", "int"),
+      c("status", "varchar", { note: "pending/paid/checked_in/cancelled" }),
+      c("redemption_token", "varchar(64)", { uq: true, nul: true, note: "penukaran tiket online" }),
+      c("redeemed_at", "datetime", { nul: true }),
+      FK("redeemed_by_user_id", "bigint", "users.id", { nul: true }),
+      c("promo_id", "bigint", { nul: true, note: "FK logis ke promos.id" }),
+      c("promo_name", "varchar", { nul: true }),
+      c("promo_discount_type", "varchar", { nul: true }),
+      c("promo_discount_value", "decimal(8,2)", { nul: true }),
+      c("promo_applies_to", "varchar(20)", { nul: true }),
+      c("discount_amount", "decimal(10,2)", { nul: true }),
+      c("discount_base", "int", { nul: true }),
+      c("subtotal_before_discount", "decimal(10,2)", { nul: true }),
+      c("discount_detail", "text", { nul: true }),
+      c("promo_skip_reason", "varchar(100)", { nul: true }),
+      ...TS(),
+    ],
+    note: "Snapshot tarif dan promo disimpan agar nilai transaksi historis tidak berubah ketika tarif/promo diperbarui.",
+  },
+  {
+    name: "visitors",
+    label: "VISITORS",
+    desc: "Data setiap wisatawan anggota rombongan pada satu transaksi. NIK disimpan terenkripsi.",
+    columns: [
+      PK("id"),
+      FK("transaction_id", "bigint", "transactions.id"),
+      c("full_name", "varchar"),
+      c("nik", "text", { note: "terenkripsi (Laravel encrypted cast)" }),
+      ...TS(),
+    ],
+  },
+  {
+    name: "tickets",
+    label: "TICKETS",
+    desc: "Tiket individual: satu tiket untuk satu wisatawan, diterbitkan setelah pembayaran sukses.",
+    columns: [
+      PK("id"),
+      FK("transaction_id", "bigint", "transactions.id"),
+      FK("visitor_id", "bigint", "visitors.id", { uq: true }),
+      c("ticket_code", "varchar", { uq: true, note: "TKT-YYYYMMDD-XXXXXXXX" }),
+      c("status", "varchar", { note: "issued/printed/used/void" }),
+      c("printed_at", "datetime", { nul: true }),
+      ...TS(),
+    ],
+  },
+  {
+    name: "payments",
+    label: "PAYMENTS",
+    desc: "Catatan pembayaran; satu transaksi hanya memiliki satu baris pembayaran.",
+    columns: [
+      PK("id"),
+      FK("transaction_id", "bigint", "transactions.id", { uq: true }),
+      c("method", "varchar", { note: "cash/simulation" }),
+      c("amount", "int"),
+      c("status", "varchar", { note: "pending/success/failed" }),
+      FK("received_by_user_id", "bigint", "users.id", { nul: true, note: "petugas penerima tunai" }),
+      c("reference", "varchar", { nul: true, note: "referensi simulasi SIM-..." }),
+      c("paid_at", "datetime", { nul: true }),
+      ...TS(),
+    ],
+  },
+  {
+    name: "transaction_vehicles",
+    label: "TRANSACTION_VEHICLES",
+    desc: "Rincian kendaraan per transaksi (unik per jenis kendaraan) dengan snapshot tarif.",
+    columns: [
+      PK("id"),
+      FK("transaction_id", "bigint", "transactions.id"),
+      FK("vehicle_type_id", "bigint", "vehicle_types.id"),
+      c("quantity", "smallint"),
+      c("unit_tariff", "int", { note: "snapshot" }),
+      c("subtotal", "int"),
+      ...TS(),
+    ],
+  },
+  {
+    name: "transaction_checkins",
+    label: "TRANSACTION_CHECKINS",
+    desc: "Rekaman check-in gerbang; satu transaksi hanya boleh check-in satu kali.",
+    columns: [
+      PK("id"),
+      FK("transaction_id", "bigint", "transactions.id", { uq: true }),
+      FK("validated_by", "bigint", "users.id", { nul: true, note: "petugas gerbang" }),
+      c("checked_in_at", "datetime"),
+      c("visitor_count_checked_in", "smallint"),
+      ...TS(),
+    ],
+  },
+  {
+    name: "audit_logs",
+    label: "AUDIT_LOGS",
+    desc: "Jejak aktivitas sistem: perubahan tarif, tindakan admin, pencetakan ulang tiket.",
+    columns: [
+      PK("id"),
+      FK("user_id", "bigint", "users.id", { nul: true }),
+      c("action", "varchar"),
+      c("entity_type", "varchar", { nul: true }),
+      c("entity_id", "bigint", { nul: true }),
+      c("metadata", "json", { nul: true, note: "tanpa data sensitif" }),
+      ...TS(),
+    ],
+  },
+  {
+    name: "promos",
+    label: "PROMOS",
+    desc: "Master promo: diskon persentase atau nominal dengan masa berlaku dan prioritas.",
+    columns: [
+      PK("id"),
+      c("code", "varchar", { uq: true }),
+      c("name", "varchar"),
+      c("description", "text", { nul: true }),
+      c("discount_percent", "decimal(8,2)", { nul: true, note: "legacy" }),
+      c("discount_amount", "decimal(10,2)", { nul: true, note: "legacy" }),
+      c("start_date", "date", { note: "legacy" }),
+      c("end_date", "date", { note: "legacy" }),
+      c("status", "varchar", { note: "legacy" }),
+      c("discount_type", "varchar", { note: "percent/fixed" }),
+      c("discount_value", "decimal(8,2)"),
+      c("start_at", "date"),
+      c("end_at", "date"),
+      c("is_active", "boolean"),
+      c("priority", "int"),
+      c("applies_to", "varchar", { note: "all/ticket/vehicle" }),
+      c("min_purchase", "decimal(10,2)", { nul: true }),
+      c("max_discount", "decimal(10,2)", { nul: true }),
+      c("deleted_at", "datetime", { nul: true }),
+      ...TS(),
+    ],
+  },
+  {
+    name: "facilities",
+    label: "FACILITIES",
+    desc: "Katalog fasilitas yang dapat melekat pada tiket (contoh: minuman gratis).",
+    columns: [
+      PK("id"),
+      c("code", "varchar(32)", { uq: true }),
+      c("name", "varchar"),
+      c("is_auto_granted", "boolean", { note: "diberikan otomatis setelah lunas" }),
+      c("active", "boolean"),
+      ...TS(),
+    ],
+  },
+  {
+    name: "ticket_facility_entitlements",
+    label: "TICKET_FACILITY_ENTITLEMENTS",
+    desc: "Hak fasilitas per tiket; unik per pasangan tiket dan fasilitas.",
+    columns: [
+      PK("id"),
+      FK("ticket_id", "bigint", "tickets.id"),
+      FK("facility_id", "bigint", "facilities.id"),
+      c("status", "varchar(32)", { note: "granted/redeemed/void" }),
+      c("granted_at", "datetime"),
+      c("redeemed_at", "datetime", { nul: true }),
+      FK("redeemed_by_user_id", "bigint", "users.id", { nul: true }),
+      c("voided_at", "datetime", { nul: true }),
+      FK("voided_by_user_id", "bigint", "users.id", { nul: true }),
+      ...TS(),
+    ],
+  },
+  {
+    name: "crowd_settings",
+    label: "CROWD_SETTINGS",
+    desc: "Pengaturan ambang kepadatan pengunjung untuk indikator ramai/sepi.",
+    columns: [
+      PK("id"),
+      c("kapasitas_harian", "int"),
+      c("batas_sepi", "int", { note: "persen" }),
+      c("batas_ramai", "int", { note: "persen" }),
+      ...TS(),
+    ],
+  },
+];
+
+export const byName = Object.fromEntries(TABLES.map((t) => [t.name, t]));
+
+export const RELATIONS = [
+  { from: "users", to: "transactions", card: "1:N", fk: "transactions.user_id", note: "Pemilik booking online" },
+  { from: "users", to: "transactions", card: "1:N", fk: "transactions.cashier_user_id", note: "Kasir pencatat transaksi" },
+  { from: "users", to: "transactions", card: "1:N", fk: "transactions.redeemed_by_user_id", note: "Petugas penukaran tiket" },
+  { from: "users", to: "payments", card: "1:N", fk: "payments.received_by_user_id", note: "Penerima pembayaran tunai" },
+  { from: "users", to: "transaction_checkins", card: "1:N", fk: "transaction_checkins.validated_by", note: "Petugas validasi gerbang" },
+  { from: "users", to: "audit_logs", card: "1:N", fk: "audit_logs.user_id", note: "Pelaku aktivitas" },
+  { from: "users", to: "ticket_facility_entitlements", card: "1:N", fk: "ticket_facility_entitlements.redeemed_by_user_id", note: "Petugas klaim fasilitas" },
+  { from: "transactions", to: "visitors", card: "1:N", fk: "visitors.transaction_id", note: "Isi rombongan transaksi" },
+  { from: "transactions", to: "tickets", card: "1:N", fk: "tickets.transaction_id", note: "Tiket yang diterbitkan" },
+  { from: "transactions", to: "payments", card: "1:1", fk: "payments.transaction_id (unik)", note: "Satu pembayaran per transaksi" },
+  { from: "transactions", to: "transaction_checkins", card: "1:1", fk: "transaction_checkins.transaction_id (unik)", note: "Satu check-in per transaksi" },
+  { from: "transactions", to: "transaction_vehicles", card: "1:N", fk: "transaction_vehicles.transaction_id", note: "Rincian kendaraan" },
+  { from: "visitors", to: "tickets", card: "1:1", fk: "tickets.visitor_id (unik)", note: "Satu tiket per wisatawan" },
+  { from: "vehicle_types", to: "transaction_vehicles", card: "1:N", fk: "transaction_vehicles.vehicle_type_id", note: "Jenis kendaraan" },
+  { from: "tickets", to: "ticket_facility_entitlements", card: "1:N", fk: "ticket_facility_entitlements.ticket_id", note: "Hak fasilitas tiket" },
+  { from: "facilities", to: "ticket_facility_entitlements", card: "1:N", fk: "ticket_facility_entitlements.facility_id", note: "Fasilitas yang diberikan" },
+  { from: "promos", to: "transactions", card: "1:N", fk: "transactions.promo_id (FK logis)", note: "FK logis, tanpa constraint" },
+];
+
+// Atribut yang ditampilkan pada ERD Chen (atribut kunci + atribut penting).
+export const ERD_ATTRS = {
+  users: ["id", "name", "email", "password", "role", "phone"],
+  transactions: [
+    "id",
+    "transaction_code",
+    "barcode_token",
+    "user_id",
+    "cashier_user_id",
+    "source",
+    "visit_date",
+    "visitor_count",
+    "total_amount",
+    "status",
+    "redemption_token",
+    "promo_id",
+  ],
+  visitors: ["id", "transaction_id", "full_name", "nik"],
+  tickets: ["id", "transaction_id", "visitor_id", "ticket_code", "status", "printed_at"],
+  payments: ["id", "transaction_id", "method", "amount", "status", "received_by_user_id", "paid_at"],
+  transaction_checkins: ["id", "transaction_id", "validated_by", "checked_in_at", "visitor_count_checked_in"],
+  audit_logs: ["id", "user_id", "action", "entity_type", "entity_id", "metadata"],
+  vehicle_types: ["id", "code", "name", "unit_tariff", "active"],
+  transaction_vehicles: ["id", "transaction_id", "vehicle_type_id", "quantity", "unit_tariff", "subtotal"],
+  tariffs: ["id", "code", "name", "unit_tariff", "active"],
+  promos: ["id", "code", "name", "discount_type", "discount_value", "start_at", "end_at", "is_active", "priority", "applies_to"],
+  facilities: ["id", "code", "name", "is_auto_granted", "active"],
+  ticket_facility_entitlements: ["id", "ticket_id", "facility_id", "status", "granted_at", "redeemed_at", "redeemed_by_user_id"],
+  crowd_settings: ["id", "kapasitas_harian", "batas_sepi", "batas_ramai"],
+};
+
+export function columnsOf(table, names) {
+  const t = byName[table];
+  return names.map((n) => {
+    const col = t.columns.find((x) => x.name === n);
+    if (!col) throw new Error(`Kolom ${table}.${n} tidak ditemukan`);
+    return col;
+  });
+}
+
+export const TABLES_COUNT = TABLES.length;

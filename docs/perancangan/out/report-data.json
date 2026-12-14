@@ -1,0 +1,1681 @@
+{
+  "title": "Data Lengkap Entity Relationship Diagram",
+  "subject": "Platform Pendaftaran dan Pengelolaan Data Kunjungan Wisatawan Pantai Parangtritis Berbasis Web",
+  "figures": [
+    {
+      "id": 1,
+      "file": "gambar-01-erd-kunci.png",
+      "caption": "ERD notasi Chen, versi kunci: 14 entitas dan 17 relasi dengan atribut kunci primer dan kunci asing saja. Digambar pada lembar A3 agar nama atribut tetap terbaca."
+    },
+    {
+      "id": 2,
+      "file": "gambar-02-erd-lengkap.png",
+      "caption": "ERD notasi Chen, versi lengkap: seluruh atribut yang digambar pada diagram, termasuk atribut bukan kunci. Ditempatkan pada lembar A3 agar tetap terbaca."
+    }
+  ],
+  "symbols": [
+    [
+      "Persegi panjang, garis penuh",
+      "Entitas",
+      "Satu tabel atau himpunan objek",
+      "USERS, TRANSACTIONS, TICKETS"
+    ],
+    [
+      "Persegi panjang, garis ganda",
+      "Entitas lemah",
+      "Entitas yang bergantung pada entitas lain",
+      "Tidak dipakai, semua entitas berdiri sendiri"
+    ],
+    [
+      "Elips, garis penuh",
+      "Atribut",
+      "Satu kolom biasa",
+      "visitors.full_name, payments.amount"
+    ],
+    [
+      "Elips, nama digarisbawahi dan tebal",
+      "Atribut kunci primer",
+      "Kolom id pada setiap tabel",
+      "users.id, tickets.id"
+    ],
+    [
+      "Elips, garis putus-putus",
+      "Atribut kunci asing",
+      "Kolom yang menyimpan kunci tabel lain",
+      "transactions.user_id, visitors.transaction_id"
+    ],
+    [
+      "Elips, garis ganda",
+      "Atribut multinilai",
+      "Satu sel memuat banyak nilai",
+      "Tidak dipakai, seluruh kolom sudah 1NF"
+    ],
+    [
+      "Elips putus-putus, nama bergaris bawah",
+      "Atribut turunan",
+      "Nilai hasil perhitungan",
+      "Tidak dipakai, nilai dihitung aplikasi"
+    ],
+    [
+      "Belah ketupat, garis penuh",
+      "Relasi",
+      "Penghubung dua entitas",
+      "memuat, menerbitkan, dibayar melalui"
+    ],
+    [
+      "Belah ketupat, garis ganda",
+      "Relasi lemah",
+      "Relasi milik entitas lemah",
+      "Tidak dipakai"
+    ],
+    [
+      "Garis penuh, angka 1 dan N di ujung",
+      "Relasi satu ke banyak",
+      "Satu baris kiri memiliki banyak baris kanan",
+      "transactions 1 : N visitors"
+    ],
+    [
+      "Garis penuh, angka 1 dan 1 di ujung",
+      "Relasi satu ke satu",
+      "Satu baris berpasangan tepat satu baris",
+      "transactions 1 : 1 payments"
+    ],
+    [
+      "Garis putus-putus",
+      "Relasi logis",
+      "Hubungan tanpa foreign key di database",
+      "promos - - - transactions lewat promo_id"
+    ]
+  ],
+  "entities": [
+    {
+      "name": "users",
+      "label": "USERS",
+      "desc": "Akun pengguna: wisatawan, admin, kasir loket, dan petugas gerbang.",
+      "note": "",
+      "attrs": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "key": "PK",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh, nama digarisbawahi tebal",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "name",
+          "type": "varchar",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "email",
+          "type": "varchar",
+          "key": "U",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh, catatan U",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "email_verified_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Elips garis penuh",
+          "drawn": "-",
+          "note": ""
+        },
+        {
+          "name": "password",
+          "type": "varchar",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "role",
+          "type": "varchar",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh",
+          "drawn": "ya",
+          "note": "visitor/admin/cashier/gate_staff"
+        },
+        {
+          "name": "phone",
+          "type": "varchar(32)",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Elips garis penuh",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "remember_token",
+          "type": "varchar(100)",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Elips garis penuh",
+          "drawn": "-",
+          "note": ""
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Elips garis penuh",
+          "drawn": "-",
+          "note": ""
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Elips garis penuh",
+          "drawn": "-",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "name": "tariffs",
+      "label": "TARIFFS",
+      "desc": "Master tarif non-kendaraan (tarif wisatawan) yang dipakai PricingService.",
+      "note": "",
+      "attrs": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "key": "PK",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh, nama digarisbawahi tebal",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "code",
+          "type": "varchar",
+          "key": "U",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh, catatan U",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "name",
+          "type": "varchar",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "unit_tariff",
+          "type": "int",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh",
+          "drawn": "ya",
+          "note": "default true"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Elips garis penuh",
+          "drawn": "-",
+          "note": ""
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Elips garis penuh",
+          "drawn": "-",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "name": "vehicle_types",
+      "label": "VEHICLE_TYPES",
+      "desc": "Master jenis kendaraan beserta tarif satuannya.",
+      "note": "",
+      "attrs": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "key": "PK",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh, nama digarisbawahi tebal",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "code",
+          "type": "varchar",
+          "key": "U",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh, catatan U",
+          "drawn": "ya",
+          "note": "motorcycle/car/bus_truck"
+        },
+        {
+          "name": "name",
+          "type": "varchar",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "unit_tariff",
+          "type": "int",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Elips garis penuh",
+          "drawn": "-",
+          "note": ""
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Elips garis penuh",
+          "drawn": "-",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "name": "transactions",
+      "label": "TRANSACTIONS",
+      "desc": "Kepala transaksi kunjungan (booking online maupun loket) beserta snapshot tarif dan promo.",
+      "note": "Snapshot tarif dan promo disimpan agar nilai transaksi historis tidak berubah ketika tarif/promo diperbarui.",
+      "attrs": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "key": "PK",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh, nama digarisbawahi tebal",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "transaction_code",
+          "type": "varchar",
+          "key": "U",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh, catatan U",
+          "drawn": "ya",
+          "note": "TRX-YYYYMMDD-XXXXXX"
+        },
+        {
+          "name": "barcode_token",
+          "type": "varchar",
+          "key": "U",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh, catatan U",
+          "drawn": "ya",
+          "note": "token check-in gerbang"
+        },
+        {
+          "name": "user_id",
+          "type": "bigint",
+          "key": "FK -> users.id",
+          "nul": "ya",
+          "symbol": "Elips putus-putus (FK)",
+          "drawn": "ya",
+          "note": "pemilik booking online"
+        },
+        {
+          "name": "cashier_user_id",
+          "type": "bigint",
+          "key": "FK -> users.id",
+          "nul": "ya",
+          "symbol": "Elips putus-putus (FK)",
+          "drawn": "ya",
+          "note": "kasir pencatat"
+        },
+        {
+          "name": "source",
+          "type": "varchar",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh",
+          "drawn": "ya",
+          "note": "online/counter"
+        },
+        {
+          "name": "visit_date",
+          "type": "date",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "visitor_count",
+          "type": "smallint",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "visitor_unit_tariff",
+          "type": "int",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh",
+          "drawn": "-",
+          "note": "snapshot"
+        },
+        {
+          "name": "visitor_total",
+          "type": "int",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh",
+          "drawn": "-",
+          "note": ""
+        },
+        {
+          "name": "vehicle_total",
+          "type": "int",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh",
+          "drawn": "-",
+          "note": ""
+        },
+        {
+          "name": "total_amount",
+          "type": "int",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "status",
+          "type": "varchar",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh",
+          "drawn": "ya",
+          "note": "pending/paid/checked_in/cancelled"
+        },
+        {
+          "name": "redemption_token",
+          "type": "varchar(64)",
+          "key": "U",
+          "nul": "ya",
+          "symbol": "Elips garis penuh, catatan U",
+          "drawn": "ya",
+          "note": "penukaran tiket online"
+        },
+        {
+          "name": "redeemed_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Elips garis penuh",
+          "drawn": "-",
+          "note": ""
+        },
+        {
+          "name": "redeemed_by_user_id",
+          "type": "bigint",
+          "key": "FK -> users.id",
+          "nul": "ya",
+          "symbol": "Elips putus-putus (FK)",
+          "drawn": "-",
+          "note": ""
+        },
+        {
+          "name": "promo_id",
+          "type": "bigint",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Elips garis penuh",
+          "drawn": "ya",
+          "note": "FK logis ke promos.id"
+        },
+        {
+          "name": "promo_name",
+          "type": "varchar",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Elips garis penuh",
+          "drawn": "-",
+          "note": ""
+        },
+        {
+          "name": "promo_discount_type",
+          "type": "varchar",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Elips garis penuh",
+          "drawn": "-",
+          "note": ""
+        },
+        {
+          "name": "promo_discount_value",
+          "type": "decimal(8,2)",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Elips garis penuh",
+          "drawn": "-",
+          "note": ""
+        },
+        {
+          "name": "promo_applies_to",
+          "type": "varchar(20)",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Elips garis penuh",
+          "drawn": "-",
+          "note": ""
+        },
+        {
+          "name": "discount_amount",
+          "type": "decimal(10,2)",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Elips garis penuh",
+          "drawn": "-",
+          "note": ""
+        },
+        {
+          "name": "discount_base",
+          "type": "int",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Elips garis penuh",
+          "drawn": "-",
+          "note": ""
+        },
+        {
+          "name": "subtotal_before_discount",
+          "type": "decimal(10,2)",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Elips garis penuh",
+          "drawn": "-",
+          "note": ""
+        },
+        {
+          "name": "discount_detail",
+          "type": "text",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Elips garis penuh",
+          "drawn": "-",
+          "note": ""
+        },
+        {
+          "name": "promo_skip_reason",
+          "type": "varchar(100)",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Elips garis penuh",
+          "drawn": "-",
+          "note": ""
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Elips garis penuh",
+          "drawn": "-",
+          "note": ""
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Elips garis penuh",
+          "drawn": "-",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "name": "visitors",
+      "label": "VISITORS",
+      "desc": "Data setiap wisatawan anggota rombongan pada satu transaksi. NIK disimpan terenkripsi.",
+      "note": "",
+      "attrs": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "key": "PK",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh, nama digarisbawahi tebal",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "transaction_id",
+          "type": "bigint",
+          "key": "FK -> transactions.id",
+          "nul": "tidak",
+          "symbol": "Elips putus-putus (FK)",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "full_name",
+          "type": "varchar",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "nik",
+          "type": "text",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh",
+          "drawn": "ya",
+          "note": "terenkripsi (Laravel encrypted cast)"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Elips garis penuh",
+          "drawn": "-",
+          "note": ""
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Elips garis penuh",
+          "drawn": "-",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "name": "tickets",
+      "label": "TICKETS",
+      "desc": "Tiket individual: satu tiket untuk satu wisatawan, diterbitkan setelah pembayaran sukses.",
+      "note": "",
+      "attrs": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "key": "PK",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh, nama digarisbawahi tebal",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "transaction_id",
+          "type": "bigint",
+          "key": "FK -> transactions.id",
+          "nul": "tidak",
+          "symbol": "Elips putus-putus (FK)",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "visitor_id",
+          "type": "bigint",
+          "key": "FK -> visitors.id, U",
+          "nul": "tidak",
+          "symbol": "Elips putus-putus (FK unik, relasi 1:1)",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "ticket_code",
+          "type": "varchar",
+          "key": "U",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh, catatan U",
+          "drawn": "ya",
+          "note": "TKT-YYYYMMDD-XXXXXXXX"
+        },
+        {
+          "name": "status",
+          "type": "varchar",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh",
+          "drawn": "ya",
+          "note": "issued/printed/used/void"
+        },
+        {
+          "name": "printed_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Elips garis penuh",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Elips garis penuh",
+          "drawn": "-",
+          "note": ""
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Elips garis penuh",
+          "drawn": "-",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "name": "payments",
+      "label": "PAYMENTS",
+      "desc": "Catatan pembayaran; satu transaksi hanya memiliki satu baris pembayaran.",
+      "note": "",
+      "attrs": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "key": "PK",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh, nama digarisbawahi tebal",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "transaction_id",
+          "type": "bigint",
+          "key": "FK -> transactions.id, U",
+          "nul": "tidak",
+          "symbol": "Elips putus-putus (FK unik, relasi 1:1)",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "method",
+          "type": "varchar",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh",
+          "drawn": "ya",
+          "note": "cash/simulation"
+        },
+        {
+          "name": "amount",
+          "type": "int",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "status",
+          "type": "varchar",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh",
+          "drawn": "ya",
+          "note": "pending/success/failed"
+        },
+        {
+          "name": "received_by_user_id",
+          "type": "bigint",
+          "key": "FK -> users.id",
+          "nul": "ya",
+          "symbol": "Elips putus-putus (FK)",
+          "drawn": "ya",
+          "note": "petugas penerima tunai"
+        },
+        {
+          "name": "reference",
+          "type": "varchar",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Elips garis penuh",
+          "drawn": "-",
+          "note": "referensi simulasi SIM-..."
+        },
+        {
+          "name": "paid_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Elips garis penuh",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Elips garis penuh",
+          "drawn": "-",
+          "note": ""
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Elips garis penuh",
+          "drawn": "-",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "name": "transaction_vehicles",
+      "label": "TRANSACTION_VEHICLES",
+      "desc": "Rincian kendaraan per transaksi (unik per jenis kendaraan) dengan snapshot tarif.",
+      "note": "",
+      "attrs": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "key": "PK",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh, nama digarisbawahi tebal",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "transaction_id",
+          "type": "bigint",
+          "key": "FK -> transactions.id",
+          "nul": "tidak",
+          "symbol": "Elips putus-putus (FK)",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "vehicle_type_id",
+          "type": "bigint",
+          "key": "FK -> vehicle_types.id",
+          "nul": "tidak",
+          "symbol": "Elips putus-putus (FK)",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "quantity",
+          "type": "smallint",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "unit_tariff",
+          "type": "int",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh",
+          "drawn": "ya",
+          "note": "snapshot"
+        },
+        {
+          "name": "subtotal",
+          "type": "int",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Elips garis penuh",
+          "drawn": "-",
+          "note": ""
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Elips garis penuh",
+          "drawn": "-",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "name": "transaction_checkins",
+      "label": "TRANSACTION_CHECKINS",
+      "desc": "Rekaman check-in gerbang; satu transaksi hanya boleh check-in satu kali.",
+      "note": "",
+      "attrs": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "key": "PK",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh, nama digarisbawahi tebal",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "transaction_id",
+          "type": "bigint",
+          "key": "FK -> transactions.id, U",
+          "nul": "tidak",
+          "symbol": "Elips putus-putus (FK unik, relasi 1:1)",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "validated_by",
+          "type": "bigint",
+          "key": "FK -> users.id",
+          "nul": "ya",
+          "symbol": "Elips putus-putus (FK)",
+          "drawn": "ya",
+          "note": "petugas gerbang"
+        },
+        {
+          "name": "checked_in_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "visitor_count_checked_in",
+          "type": "smallint",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Elips garis penuh",
+          "drawn": "-",
+          "note": ""
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Elips garis penuh",
+          "drawn": "-",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "name": "audit_logs",
+      "label": "AUDIT_LOGS",
+      "desc": "Jejak aktivitas sistem: perubahan tarif, tindakan admin, pencetakan ulang tiket.",
+      "note": "",
+      "attrs": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "key": "PK",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh, nama digarisbawahi tebal",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "user_id",
+          "type": "bigint",
+          "key": "FK -> users.id",
+          "nul": "ya",
+          "symbol": "Elips putus-putus (FK)",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "action",
+          "type": "varchar",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "entity_type",
+          "type": "varchar",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Elips garis penuh",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "entity_id",
+          "type": "bigint",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Elips garis penuh",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "metadata",
+          "type": "json",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Elips garis penuh",
+          "drawn": "ya",
+          "note": "tanpa data sensitif"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Elips garis penuh",
+          "drawn": "-",
+          "note": ""
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Elips garis penuh",
+          "drawn": "-",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "name": "promos",
+      "label": "PROMOS",
+      "desc": "Master promo: diskon persentase atau nominal dengan masa berlaku dan prioritas.",
+      "note": "",
+      "attrs": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "key": "PK",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh, nama digarisbawahi tebal",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "code",
+          "type": "varchar",
+          "key": "U",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh, catatan U",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "name",
+          "type": "varchar",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Elips garis penuh",
+          "drawn": "-",
+          "note": ""
+        },
+        {
+          "name": "discount_percent",
+          "type": "decimal(8,2)",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Elips garis penuh",
+          "drawn": "-",
+          "note": "legacy"
+        },
+        {
+          "name": "discount_amount",
+          "type": "decimal(10,2)",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Elips garis penuh",
+          "drawn": "-",
+          "note": "legacy"
+        },
+        {
+          "name": "start_date",
+          "type": "date",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh",
+          "drawn": "-",
+          "note": "legacy"
+        },
+        {
+          "name": "end_date",
+          "type": "date",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh",
+          "drawn": "-",
+          "note": "legacy"
+        },
+        {
+          "name": "status",
+          "type": "varchar",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh",
+          "drawn": "-",
+          "note": "legacy"
+        },
+        {
+          "name": "discount_type",
+          "type": "varchar",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh",
+          "drawn": "ya",
+          "note": "percent/fixed"
+        },
+        {
+          "name": "discount_value",
+          "type": "decimal(8,2)",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "start_at",
+          "type": "date",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "end_at",
+          "type": "date",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "priority",
+          "type": "int",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "applies_to",
+          "type": "varchar",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh",
+          "drawn": "ya",
+          "note": "all/ticket/vehicle"
+        },
+        {
+          "name": "min_purchase",
+          "type": "decimal(10,2)",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Elips garis penuh",
+          "drawn": "-",
+          "note": ""
+        },
+        {
+          "name": "max_discount",
+          "type": "decimal(10,2)",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Elips garis penuh",
+          "drawn": "-",
+          "note": ""
+        },
+        {
+          "name": "deleted_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Elips garis penuh",
+          "drawn": "-",
+          "note": ""
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Elips garis penuh",
+          "drawn": "-",
+          "note": ""
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Elips garis penuh",
+          "drawn": "-",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "name": "facilities",
+      "label": "FACILITIES",
+      "desc": "Katalog fasilitas yang dapat melekat pada tiket (contoh: minuman gratis).",
+      "note": "",
+      "attrs": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "key": "PK",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh, nama digarisbawahi tebal",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "code",
+          "type": "varchar(32)",
+          "key": "U",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh, catatan U",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "name",
+          "type": "varchar",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "is_auto_granted",
+          "type": "boolean",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh",
+          "drawn": "ya",
+          "note": "diberikan otomatis setelah lunas"
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Elips garis penuh",
+          "drawn": "-",
+          "note": ""
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Elips garis penuh",
+          "drawn": "-",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "name": "ticket_facility_entitlements",
+      "label": "TICKET_FACILITY_ENTITLEMENTS",
+      "desc": "Hak fasilitas per tiket; unik per pasangan tiket dan fasilitas.",
+      "note": "",
+      "attrs": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "key": "PK",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh, nama digarisbawahi tebal",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "ticket_id",
+          "type": "bigint",
+          "key": "FK -> tickets.id",
+          "nul": "tidak",
+          "symbol": "Elips putus-putus (FK)",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "facility_id",
+          "type": "bigint",
+          "key": "FK -> facilities.id",
+          "nul": "tidak",
+          "symbol": "Elips putus-putus (FK)",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "status",
+          "type": "varchar(32)",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh",
+          "drawn": "ya",
+          "note": "granted/redeemed/void"
+        },
+        {
+          "name": "granted_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "redeemed_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Elips garis penuh",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "redeemed_by_user_id",
+          "type": "bigint",
+          "key": "FK -> users.id",
+          "nul": "ya",
+          "symbol": "Elips putus-putus (FK)",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "voided_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Elips garis penuh",
+          "drawn": "-",
+          "note": ""
+        },
+        {
+          "name": "voided_by_user_id",
+          "type": "bigint",
+          "key": "FK -> users.id",
+          "nul": "ya",
+          "symbol": "Elips putus-putus (FK)",
+          "drawn": "-",
+          "note": ""
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Elips garis penuh",
+          "drawn": "-",
+          "note": ""
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Elips garis penuh",
+          "drawn": "-",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "name": "crowd_settings",
+      "label": "CROWD_SETTINGS",
+      "desc": "Pengaturan ambang kepadatan pengunjung untuk indikator ramai/sepi.",
+      "note": "",
+      "attrs": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "key": "PK",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh, nama digarisbawahi tebal",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "kapasitas_harian",
+          "type": "int",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh",
+          "drawn": "ya",
+          "note": ""
+        },
+        {
+          "name": "batas_sepi",
+          "type": "int",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh",
+          "drawn": "ya",
+          "note": "persen"
+        },
+        {
+          "name": "batas_ramai",
+          "type": "int",
+          "key": "-",
+          "nul": "tidak",
+          "symbol": "Elips garis penuh",
+          "drawn": "ya",
+          "note": "persen"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Elips garis penuh",
+          "drawn": "-",
+          "note": ""
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime",
+          "key": "-",
+          "nul": "ya",
+          "symbol": "Elips garis penuh",
+          "drawn": "-",
+          "note": ""
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "no": 1,
+      "name": "membuat",
+      "from": "users",
+      "to": "transactions",
+      "card": "1:N",
+      "fk": "transactions.user_id",
+      "line": "penuh",
+      "note": "Pemilik booking online"
+    },
+    {
+      "no": 2,
+      "name": "mencatat",
+      "from": "users",
+      "to": "transactions",
+      "card": "1:N",
+      "fk": "transactions.cashier_user_id",
+      "line": "penuh",
+      "note": "Kasir pencatat transaksi"
+    },
+    {
+      "no": 3,
+      "name": "menukarkan",
+      "from": "users",
+      "to": "transactions",
+      "card": "1:N",
+      "fk": "transactions.redeemed_by_user_id",
+      "line": "penuh",
+      "note": "Petugas penukaran tiket"
+    },
+    {
+      "no": 4,
+      "name": "menerima",
+      "from": "users",
+      "to": "payments",
+      "card": "1:N",
+      "fk": "payments.received_by_user_id",
+      "line": "penuh",
+      "note": "Penerima pembayaran tunai"
+    },
+    {
+      "no": 5,
+      "name": "memvalidasi",
+      "from": "users",
+      "to": "transaction_checkins",
+      "card": "1:N",
+      "fk": "transaction_checkins.validated_by",
+      "line": "penuh",
+      "note": "Petugas validasi gerbang"
+    },
+    {
+      "no": 6,
+      "name": "melakukan",
+      "from": "users",
+      "to": "audit_logs",
+      "card": "1:N",
+      "fk": "audit_logs.user_id",
+      "line": "penuh",
+      "note": "Pelaku aktivitas"
+    },
+    {
+      "no": 7,
+      "name": "mengklaim",
+      "from": "users",
+      "to": "ticket_facility_entitlements",
+      "card": "1:N",
+      "fk": "ticket_facility_entitlements.redeemed_by_user_id",
+      "line": "penuh",
+      "note": "Petugas klaim fasilitas"
+    },
+    {
+      "no": 8,
+      "name": "memuat",
+      "from": "transactions",
+      "to": "visitors",
+      "card": "1:N",
+      "fk": "visitors.transaction_id",
+      "line": "penuh",
+      "note": "Isi rombongan transaksi"
+    },
+    {
+      "no": 9,
+      "name": "menerbitkan",
+      "from": "transactions",
+      "to": "tickets",
+      "card": "1:N",
+      "fk": "tickets.transaction_id",
+      "line": "penuh",
+      "note": "Tiket yang diterbitkan"
+    },
+    {
+      "no": 10,
+      "name": "dibayar melalui",
+      "from": "transactions",
+      "to": "payments",
+      "card": "1:1",
+      "fk": "payments.transaction_id (unik)",
+      "line": "penuh",
+      "note": "Satu pembayaran per transaksi"
+    },
+    {
+      "no": 11,
+      "name": "melakukan check-in",
+      "from": "transactions",
+      "to": "transaction_checkins",
+      "card": "1:1",
+      "fk": "transaction_checkins.transaction_id (unik)",
+      "line": "penuh",
+      "note": "Satu check-in per transaksi"
+    },
+    {
+      "no": 12,
+      "name": "memiliki",
+      "from": "transactions",
+      "to": "transaction_vehicles",
+      "card": "1:N",
+      "fk": "transaction_vehicles.transaction_id",
+      "line": "penuh",
+      "note": "Rincian kendaraan"
+    },
+    {
+      "no": 13,
+      "name": "mendapat",
+      "from": "visitors",
+      "to": "tickets",
+      "card": "1:1",
+      "fk": "tickets.visitor_id (unik)",
+      "line": "penuh",
+      "note": "Satu tiket per wisatawan"
+    },
+    {
+      "no": 14,
+      "name": "digunakan pada",
+      "from": "vehicle_types",
+      "to": "transaction_vehicles",
+      "card": "1:N",
+      "fk": "transaction_vehicles.vehicle_type_id",
+      "line": "penuh",
+      "note": "Jenis kendaraan"
+    },
+    {
+      "no": 15,
+      "name": "memperoleh",
+      "from": "tickets",
+      "to": "ticket_facility_entitlements",
+      "card": "1:N",
+      "fk": "ticket_facility_entitlements.ticket_id",
+      "line": "penuh",
+      "note": "Hak fasilitas tiket"
+    },
+    {
+      "no": 16,
+      "name": "diberikan pada",
+      "from": "facilities",
+      "to": "ticket_facility_entitlements",
+      "card": "1:N",
+      "fk": "ticket_facility_entitlements.facility_id",
+      "line": "penuh",
+      "note": "Fasilitas yang diberikan"
+    },
+    {
+      "no": 17,
+      "name": "memberi diskon",
+      "from": "promos",
+      "to": "transactions",
+      "card": "1:N",
+      "fk": "transactions.promo_id (FK logis)",
+      "line": "putus-putus",
+      "note": "FK logis, tanpa constraint"
+    }
+  ],
+  "summary": {
+    "entities": 14,
+    "relations": 17,
+    "oneToMany": 14,
+    "oneToOne": 3,
+    "logical": 1,
+    "columns": 144,
+    "keysDrawn": 29
+  }
+}

@@ -1,0 +1,113 @@
+<!-- 09 TAHAPAN -->
+<section class="slide">
+  <div class="head">
+    <div class="kicker">08 · Analisis Tahapan Pengerjaan</div>
+    <h1>Sepuluh fase, satu alur <span class="accent">bertahap</span>.</h1>
+    <p class="sub">Pengerjaan dibagi per fase agar setiap bagian dapat diuji sebelum masuk ke fase berikutnya.</p>
+  </div>
+  <div class="body">
+    <div class="tl">
+      <div class="item"><div class="top"><span class="n">FASE 0</span></div><h3>Audit &amp; kebutuhan</h3><p>Aktor, alur bisnis, daftar fitur, dan batasan.</p></div>
+      <div class="item"><div class="top"><span class="n">FASE 1</span></div><h3>Fondasi database</h3><p>Migrasi, model, enum, seeder, tarif awal.</p></div>
+      <div class="item"><div class="top"><span class="n">FASE 2</span></div><h3>Autentikasi &amp; role</h3><p>Sanctum, middleware role, policy.</p></div>
+      <div class="item"><div class="top"><span class="n">FASE 3</span></div><h3>API &amp; frontend</h3><p>REST <span class="mono">/api/v1</span>, BFF, layout navigasi.</p></div>
+      <div class="item"><div class="top"><span class="n">FASE 4</span></div><h3>Loket &amp; tiket</h3><p>Transaksi tunai, konfirmasi, cetak.</p></div>
+      <div class="item"><div class="top"><span class="n">FASE 5</span></div><h3>Booking online</h3><p>Booking pending, simulasi bayar, tiket.</p></div>
+      <div class="item"><div class="top"><span class="n">FASE 6</span></div><h3>Barcode &amp; gerbang</h3><p>Scan Code128, check-in harian.</p></div>
+      <div class="item"><div class="top"><span class="n">FASE 7</span></div><h3>Dashboard &amp; laporan</h3><p>Filter, paginasi, ekspor CSV.</p></div>
+      <div class="item"><div class="top"><span class="n">FASE 8</span></div><h3>Iterasi lanjutan</h3><p>Promo, keramaian, fasilitas, penukaran.</p></div>
+      <div class="item"><div class="top"><span class="n">FASE 9</span></div><h3>Pengujian</h3><p>PHPUnit, Vitest, build, E2E.</p></div>
+    </div>
+    <div class="callout" style="margin-top:16px">
+      <b>Pola kerja:</b> satu fase → demo → catat feedback → perbaiki → lanjut. Inilah siklus prototype yang membuat fitur tidak menumpuk di akhir.
+    </div>
+  </div>
+  <div class="foot"><span>Sistem Tiket &amp; Kunjungan Pantai Parangtritis<span class="dot">·</span>Model Prototype</span><span class="pagenum">09 / 19</span></div>
+</section>
+
+<!-- 10 ITERASI -->
+<section class="slide">
+  <div class="head">
+    <div class="kicker">09 · Iterasi &amp; Feedback</div>
+    <h1>Fitur yang lahir dari <span class="accent">evaluasi</span>.</h1>
+    <p class="sub">Setelah alur inti berjalan, demo per peran memunculkan kebutuhan tambahan dan perbaikan teknis.</p>
+  </div>
+  <div class="body">
+    <div class="grid2" style="gap:13px">
+      <div class="card gold">
+        <div class="tag">Iterasi 1</div>
+        <h3>Promo &amp; aturan bentrok</h3>
+        <p>Diskon persen/nominal, periode aktif, prioritas, min purchase, max discount, dan snapshot di transaksi. Harga tetap dihitung backend.</p>
+      </div>
+      <div class="card">
+        <div class="tag">Iterasi 2</div>
+        <h3>Indikator keramaian</h3>
+        <p>Ambang sepi/ramai dari kapasitas harian, endpoint admin dan publik, plus hysteresis agar level tidak berkedip.</p>
+      </div>
+      <div class="card">
+        <div class="tag">Iterasi 3</div>
+        <h3>Fasilitas per tiket</h3>
+        <p>Hak fasilitas otomatis setelah lunas, klaim sekali pakai, void saat transaksi dibatalkan, dan audit trail.</p>
+      </div>
+      <div class="card coral">
+        <div class="tag">Iterasi 4</div>
+        <h3>Penukaran tiket online</h3>
+        <p>QR <span class="mono">RDM-</span> untuk mencetak tiket fisik di gerbang; loket 2 hanya memverifikasi read-only.</p>
+      </div>
+    </div>
+    <div class="borderbox" style="margin-top:14px">
+      <h3>Perbaikan teknis dari feedback</h3>
+      <div class="chiprow" style="margin-top:7px">
+        <span class="chip">Prefix API diselaraskan</span><span class="chip">Cache autoload dibersihkan</span>
+        <span class="chip">Filter tanggal SQLite/MySQL</span><span class="chip">Rate limit scan</span><span class="chip">NIK disamarkan</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Sistem Tiket &amp; Kunjungan Pantai Parangtritis<span class="dot">·</span>Model Prototype</span><span class="pagenum">10 / 19</span></div>
+</section>
+
+<!-- 11 FITUR MATRIX -->
+<section class="slide">
+  <div class="head">
+    <div class="kicker">10 · Fitur per Peran</div>
+    <h1>Siapa boleh melakukan <span class="accent">apa</span>.</h1>
+    <p class="sub">Pembatasan dilakukan berlapis: middleware role di route, policy pada resource, dan validasi di service.</p>
+  </div>
+  <div class="body">
+    <table class="tbl matrix">
+      <thead><tr><th style="width:34%">Fitur</th><th>Visitor</th><th>Cashier</th><th>Gate Staff</th><th>Admin</th></tr></thead>
+      <tbody>
+        <tr><td>Booking online</td><td class="ok">✓</td><td class="no">—</td><td class="no">—</td><td class="ok">baca</td></tr>
+        <tr><td>Simulasi pembayaran</td><td class="ok">✓</td><td class="no">—</td><td class="no">—</td><td class="no">—</td></tr>
+        <tr><td>Transaksi tunai loket</td><td class="no">—</td><td class="ok">✓</td><td class="no">—</td><td class="ok">✓</td></tr>
+        <tr><td>Cetak tiket</td><td class="ok">✓</td><td class="ok">✓</td><td class="ok">✓</td><td class="ok">✓</td></tr>
+        <tr><td>Scan &amp; check-in gerbang</td><td class="no">—</td><td class="no">—</td><td class="ok">✓</td><td class="ok">✓</td></tr>
+        <tr><td>Klaim fasilitas</td><td class="no">—</td><td class="ok">✓</td><td class="no">—</td><td class="ok">✓</td></tr>
+        <tr><td>Kelola tarif &amp; promo</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="ok">✓</td></tr>
+        <tr><td>Dashboard &amp; laporan</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="ok">✓</td></tr>
+      </tbody>
+    </table>
+    <div class="grid3" style="margin-top:15px;gap:12px">
+      <div class="card" style="padding:12px 15px"><div class="tag">Route</div><p style="font-size:11px"><span class="mono">role:cashier,admin</span> membatasi namespace.</p></div>
+      <div class="card" style="padding:12px 15px"><div class="tag">Policy</div><p style="font-size:11px">Cek kepemilikan transaksi dan aksi admin.</p></div>
+      <div class="card" style="padding:12px 15px"><div class="tag">Service</div><p style="font-size:11px">Aturan bisnis tetap berlaku meski route lolos.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>Sistem Tiket &amp; Kunjungan Pantai Parangtritis<span class="dot">·</span>Model Prototype</span><span class="pagenum">11 / 19</span></div>
+</section>
+
+<!-- 12 ERD -->
+<section class="slide">
+  <div class="head" style="margin-bottom:10px">
+    <div class="kicker">11 · Entity Relationship Diagram</div>
+    <h1>Relasi inti <span class="accent">transaksi → tiket → check-in</span>.</h1>
+  </div>
+  <div class="body">
+    <div class="erd" id="erd"></div>
+    <div class="legend">
+      <span><b>1</b> = satu</span><span><b>N</b> = banyak</span><span>Garis = foreign key</span>
+      <span style="margin-left:auto">Tabel pendukung: <b>facilities</b> · <b>ticket_facility_entitlements</b> · <b>tariffs</b> · <b>crowd_settings</b> · <b>audit_logs</b></span>
+    </div>
+  </div>
+  <div class="foot"><span>Sistem Tiket &amp; Kunjungan Pantai Parangtritis<span class="dot">·</span>Model Prototype</span><span class="pagenum">12 / 19</span></div>
+</section>

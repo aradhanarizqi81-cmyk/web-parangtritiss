@@ -1,0 +1,17 @@
+const fs = require("fs");
+const path = require("path");
+const out = path.join(__dirname, "out");
+const h = fs.readFileSync(path.join(out, "preview.html"), "utf8");
+const count = (re) => (h.match(re) || []).length;
+console.log("sheets  :", count(/<section class="sheet/g));
+console.log("figures :", count(/<figure/g));
+console.log("tables  :", count(/<table/g));
+console.log("nested td:", count(/<td[^>]*><td/g));
+const imgs = fs.readdirSync(path.join(out, "gambar")).filter((f) => f.endsWith(".png"));
+const kb = imgs.map((f) => fs.statSync(path.join(out, "gambar", f)).size / 1024);
+console.log("png     :", imgs.length, "ukuran", Math.min(...kb).toFixed(0), "-", Math.max(...kb).toFixed(0), "KB");
+console.log("pdf     :", (fs.statSync(path.join(out, "Perancangan-Database-Parangtritis.pdf")).size / 1048576).toFixed(2), "MB");
+const names = ["users", "transactions", "visitors", "tickets", "payments", "vehicle_types", "transaction_vehicles", "transaction_checkins", "audit_logs", "tariffs", "promos", "facilities", "ticket_facility_entitlements", "crowd_settings"];
+console.log("tabel hilang:", names.filter((n) => !h.includes(n)));
+const caps = [...h.matchAll(/<figcaption><b>(Gambar \d+)\.<\/b> ([^<]+)/g)].map((m) => m[1] + " | " + m[2].slice(0, 55));
+console.log(caps.join("\n"));

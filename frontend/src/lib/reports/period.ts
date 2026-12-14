@@ -90,7 +90,7 @@ export function withResolvedPeriod(filters: ReportFilters): ReportFilters {
 export function toQueryString(filters: ReportFilters): string {
   const params = new URLSearchParams();
 
-  for (const [key, value] of Object.entries(filters)) {
+  for (const [key, value] of Object.entries(filters ?? {})) {
     if (typeof value === "string" && value !== "") {
       params.set(key, value);
     }
